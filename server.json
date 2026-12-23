@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.guhang123/guhang",
+  "title": "Guhang A-Share Market Data MCP",
+  "description": "Read-only A-share market data MCP: 43 tools, 7 packs, quotes, limit-up, sectors, news, F10.",
+  "version": "0.9.0",
+  "websiteUrl": "https://guhang123.com/mcp-guide",
+  "repository": {
+    "url": "https://github.com/yaoyi0427/guhang-mcp",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://guhang123.com/assets/logo-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://guhang123.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer API key (ghk_...). Free key: https://guhang123.com/me#register",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

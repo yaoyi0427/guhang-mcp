@@ -1,0 +1,21 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          python - <<'PY'
+          import json, pathlib, sys
+          for p in pathlib.Path('.').rglob('*.json'):
+              json.loads(p.read_text(encoding='utf-8'))
+          bad = ['tushare','10jqka','同花顺','东方财富','财联社','巨潮']
+          for p in list(pathlib.Path('.').rglob('*.md')) + list(pathlib.Path('.').rglob('*.json')):
+              low = p.read_text(encoding='utf-8', errors='ignore').lower()
+              if any(b in low for b in bad):
+                  print('banned term in', p); sys.exit(1)
+          print('ok')
+          PY

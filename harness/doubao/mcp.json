@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "guhang": {
+      "type": "http",
+      "url": "https://guhang123.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ghk_你的Key"
+      }
+    }
+  }
+}

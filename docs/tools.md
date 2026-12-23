@@ -1,0 +1,47 @@
+# 工具列表（43 个只读工具）
+
+> 工具名称与描述以 `tools/list` 实时返回为准；所有工具只读，不提供交易、荐股或投资咨询。
+
+- **`catalog_tables`**（read:market）：列出数据表（market/l1/news）
+- **`describe_table`**（read:market）：表结构+语义口径+样例
+- **`query_market`**（read:market）：通用查询 ts.* 表
+- **`get_quote`**（read:l1）：实时最新快照
+- **`get_bars`**（read:l1）：L1 分钟 bar
+- **`get_day_state`**（read:l1）：每日个股状态
+- **`get_market`**（read:l1）：当日市场概览
+- **`get_rank`**（read:l1）：封单/压单/成交额榜
+- **`get_news`**（read:news）：新闻/快讯
+- **`get_calendar`**（read:news）：投资日历
+- **`get_f10`**（read:f10）：F10 文本
+- **`get_hot_rank`**（read:market）：热榜
+- **`get_sync_status`**（read:meta）：Tushare 同步状态
+- **`get_freshness`**（read:meta）：数据新鲜度总览
+- **`get_agent_guide`**（any）：平台接入指南（Markdown）
+- **`get_task_routes`**（any）：任务路由：按需求选场景包/工具/端点（goal 关键词过滤）
+- **`search_meta`**（any）：元数据搜索：按关键词找表/字段/口径（先搜后查）
+- **`search_content`**（any）：内容混合检索（新闻/公告/研报/F10/CCTV；关键词+向量RRF；hybrid 可降级 lexical）
+- **`get_content_text`**（read:market）：获取公告/研报 PDF 抽取全文（url 或 doc_id）
+- **`get_my_usage`**（any）：我的配额/今日用量/重查询额度/有效工具清单
+- **`get_selfcheck`**（any）：连接自检：数据库/语义层/权限/版本/升级链接
+- **`get_definitions`**（any）：平台口径定义列表
+- **`submit_feedback`**（any）：提交问题反馈/数据纠错/文档建议/功能需求（带 request_id/tool/category/message）
+- **`get_limit_stats`**（read:market）：涨跌停/炸板/跌停/连板梯队/涨停原因
+- **`get_lhb`**（read:market）：龙虎榜+机构营业部+席位聚合
+- **`get_auction`**（read:market）：盘前集合竞价数据
+- **`get_auction_snapshot`**（read:l1）：09:25 集合竞价首帧快照（l1 归档，回退 stk_auction）
+- **`get_theme`**（read:market）：题材/板块涨幅与涨停行业
+- **`get_openwin`**（read:l1）：开盘窗口涨跌家数/绿盘比例
+- **`get_mkt_amt`**（read:l1）：全市场分时成交额
+- **`get_sector_amt`**（read:l1）：行业分时累计成交额（申万2021 L1，元）
+- **`get_minutes`**（read:l1）：历史 1min/5min 分钟线（默认 limit=100；支持个股与 881/883/884/885/886 特色指数，如 883957/883957.TI）
+- **`get_data_quality`**（read:meta）：数据质量自检
+- **`get_lineage`**（read:meta）：数据血缘
+- **`get_daily_review`**（read:market+read:l1+read:news）：【场景包】每日复盘一次拿全
+- **`get_limit_ladder`**（read:market+read:l1）：【场景包】连板梯队/晋级率/溢价
+- **`get_stock_sheet`**（read:market+read:l1+read:f10+read:news）：【场景包】个股一页纸
+- **`get_morning_brief`**（read:market+read:l1+read:news）：【场景包】盘前竞价简报
+- **`get_theme_radar`**（read:market）：【场景包】题材雷达
+- **`get_sector_pack`**（read:market+read:l1）：【场景包】行业/概念强度
+- **`get_event_pack`**（read:market）：【场景包】公告/研报/预告事件流
+- **`get_lhb_seat`**（read:market）：龙虎榜席位画像
+- **`get_intraday_events`**（read:l1）：盘中事件历史（封板/开板/回封/急拉；默认 limit=20，带 has_more）

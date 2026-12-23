@@ -1,0 +1,58 @@
+# guhang JS/TS SDK
+
+零依赖 ESM（浏览器 / Node ≥ 18），覆盖 JSON API 与 SSE 实时流（自动 ticket + Last-Event-ID 重连）。
+
+## 下载即用（无需包管理器）
+
+从 https://guhang123.com/downloads/ 下载平铺文件（`guhang.mjs`、`guhang.d.ts`、`package.json`、`README.md`、`selfcheck.mjs`，sha256 见 `index.json`）：
+
+```js
+import { GuhangClient, GuhangError } from "./guhang.mjs";
+
+const c = new GuhangClient({ server: "https://guhang123.com", token: "ghk_...", retries: 3 });
+
+// REST（GET 与 ticket 自动按 429/5xx + Retry-After 重试）
+const q = await c.quote("600519,300750");
+const lim = await c.limitStats({ date: "20261218" });
+const review = await c.dailyReview();
+const sheet = await c.stockSheet("600519");
+const mins = await c.minutes("600519", { freq: "1min", date: "20261218", limit: 300 }); // 默认 limit=100；单日完整约 241 根请传 limit>=241
+const usage = await c.usage();
+
+// 条件请求（ETag → 304；JSON 端点用 getConditional，zip 用 downloadEod/downloadDataset 带 etag）
+const r1 = await c.getConditional("/v1/minutes", { symbol: "600519", date: "20261218", limit: 60 });
+const r2 = await c.getConditional("/v1/minutes", { symbol: "600519", date: "20261218", limit: 60 }, r1.etag);
+const d1 = await c.downloadEod("20261218", { etag: "" });
+const d2 = await c.downloadEod("20261218", { etag: d1.etag });
+// r2.notModified / d2.notModified === true 时不重复下载
+
+// SSE：浏览器/Node 用 AbortController 取消；onHeartbeat 可观察 15s 心跳
+const ctrl = new AbortController();
+for await (const ev of c.streamQuotes("600519,000001", {
+  signal: ctrl.signal,
+  onHeartbeat: (line) => console.log("hb", line),
+})) {
+  console.log(ev.id, ev.event, ev.data);
+  if (ev.event === "tick") ctrl.abort();
+}
+```
+
+错误统一为 `GuhangError`，包含 `status/code/hint/requestId/docUrl/retryAfter/rateLimit`。
+
+## SSE 事件结构
+
+- `streamQuotes`：`snapshot`（首次全量）/`tick`（变化行，`data.rows`）/`error`
+- `streamMarket`：`snapshot`/`market`，`data.market`
+- `streamEvents`：`snapshot`/`news`/`openwin`/`limit_seal`/`limit_open`/`limit_reseal`/`surge`
+- `streamFull`：`frame`，`data.cols` 与 `data.rows` 为平行数组
+- 心跳是 SSE 注释行（`: ping <ISO>`），SDK 不 yield，但会回调 `onHeartbeat` 并重置重连计数
+
+## 自检（本地 mock server，无需联网）
+
+在下载目录（与 `guhang.mjs` 同级）执行：
+
+```bash
+node selfcheck.mjs
+```
+
+也可参照本文件参考：[Agent Guide](https://guhang123.com/v1/agent-guide.md) · [llms.txt](https://guhang123.com/llms.txt)
