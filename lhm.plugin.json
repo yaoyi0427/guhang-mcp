@@ -1,0 +1,1860 @@
+{
+  "identifier": "yaoyi0427-guhang-mcp",
+  "name": "Guhang A-Share Market Data MCP",
+  "version": "0.9.0",
+  "description": "Read-only A-share market data MCP with 43 tools for quotes, limit-up review, sectors, news, and fundamentals.",
+  "author": "yaoyi0427",
+  "authorUrl": "https://github.com/yaoyi0427",
+  "homepage": "https://guhang123.com/mcp-guide",
+  "icon": "https://guhang123.com/assets/logo-512.png",
+  "cloudEndpoint": "https://guhang123.com/mcp",
+  "tags": [
+    "finance",
+    "a-share",
+    "china-stocks",
+    "stock-market-data",
+    "market-data",
+    "mcp",
+    "remote-mcp",
+    "streamable-http"
+  ],
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "列出可用数据表（schema=market|l1|news；scope 按 schema 校验；limit<=500，默认 50）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "default": "market",
+            "enum": [
+              "market",
+              "l1",
+              "news"
+            ],
+            "title": "Schema",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 500,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "title": "t_catalog_tablesArguments"
+      },
+      "name": "catalog_tables",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "数据表目录"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "查看表字段/类型/3行样例（schema.table，默认 market；按 schema 校验 scope）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "title": "Table",
+            "type": "string"
+          }
+        },
+        "required": [
+          "table"
+        ],
+        "title": "t_describe_tableArguments"
+      },
+      "name": "describe_table",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "查看表结构"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "通用查询 market.* 表：table 必填；可选 date=YYYYMMDD、code、limit<=200、offset<=50000。先 search_meta/describe_table 确认字段与单位；limit>100 消耗重查询独立额度；截断见 has_more/note，用 offset 翻页或加 date/code 过滤。样例：daily 查 600519 近 20 日。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "description": "market.* 表名（不含 schema 前缀），如 daily/index_quotes_daily/limit_daily_stats",
+            "title": "Table",
+            "type": "string"
+          },
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "title": "Date",
+            "type": "string"
+          },
+          "code": {
+            "default": "",
+            "title": "Code",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 50000,
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "table"
+        ],
+        "title": "t_query_marketArguments"
+      },
+      "name": "query_market",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "通用市场数据查询"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "实时最新快照（l1.snapshot 最新一帧 + 封板标记）：symbols 逗号分隔字符串，最多 50 个；>20 个代码消耗重查询独立额度；全市场请用 get_market/get_day_state 或 SSE /v1/stream/full，不要逐只轮询。样例：600519,000001.SZ。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbols": {
+            "description": "逗号分隔字符串（不是数组），如 600519,000001.SZ，最多 50 个",
+            "title": "Symbols",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbols"
+        ],
+        "title": "t_get_quoteArguments"
+      },
+      "name": "get_quote",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "实时行情快照"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "L1 分钟 bar：symbol、mins∈{1,5,15,30,60,120}、可选 date=YYYYMMDD、limit<=500；limit>240 消耗重查询额度；默认含 09:25 真实集合竞价 bar（1/5min 单独 bar，15/30/60/120 并入首根 09:30 bar）；默认排除 09:15-09:24/09:26-09:29 虚拟价（include_auction=true 才含全部 09:15-09:29）；返回 missing_minutes/missing_buckets/underlying_missing_minutes/warnings。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "description": "股票代码字符串，如 600519/600519.SH/sh600519",
+            "title": "Symbol",
+            "type": "string"
+          },
+          "mins": {
+            "default": 1,
+            "description": "K 线周期（分钟）：1/5/15/30/60/120；默认 1",
+            "enum": [
+              1,
+              5,
+              15,
+              30,
+              60,
+              120
+            ],
+            "title": "Mins",
+            "type": "integer"
+          },
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD；省略时默认仅返回最近交易日；非交易日 404",
+            "pattern": "^(\\d{8})?$",
+            "title": "Date",
+            "type": "string"
+          },
+          "limit": {
+            "default": 60,
+            "description": "返回最近 N 根（1..500，默认 60）",
+            "maximum": 500,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "include_auction": {
+            "default": false,
+            "description": "false=仅含 09:25 真实竞价；true=含 09:15-09:29 全部虚拟价竞价 bar",
+            "title": "Include Auction",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "title": "t_get_barsArguments"
+      },
+      "name": "get_bars",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "L1 分钟 bar"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "每日个股状态（封板/开板、最高最低、成交额）：可选 date、sealed_up/sealed_dn（三态 true/false/省略）、code、limit<=500、offset。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "title": "Date",
+            "type": "string"
+          },
+          "sealed_up": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Sealed Up"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 500,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 50000,
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "code": {
+            "default": "",
+            "title": "Code",
+            "type": "string"
+          },
+          "sealed_dn": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Sealed Dn"
+          }
+        },
+        "title": "t_get_day_stateArguments"
+      },
+      "name": "get_day_state",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "每日个股状态"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "当日市场概览：股票数、涨跌家数、封板/跌停家数、总成交额。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "title": "Date",
+            "type": "string"
+          }
+        },
+        "title": "t_get_marketArguments"
+      },
+      "name": "get_market",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "市场概览"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "榜单：kind=seal(封单榜)|press(跌停封单)|amount(成交额榜)，可选 date、limit<=200。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "default": "seal",
+            "enum": [
+              "seal",
+              "press",
+              "amount"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "title": "Date",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "title": "t_get_rankArguments"
+      },
+      "name": "get_rank",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "行情榜单"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "新闻/快讯：hours 回溯小时(0<hours<=720)、可选 source/keyword、limit<=200、offset 分页；min_importance=0..10 过滤重要度，order=time|importance 排序；按标题跨来源去重。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "hours": {
+            "default": 24,
+            "exclusiveMinimum": 0,
+            "maximum": 720,
+            "title": "Hours",
+            "type": "number"
+          },
+          "source": {
+            "default": "",
+            "title": "Source",
+            "type": "string"
+          },
+          "keyword": {
+            "default": "",
+            "title": "Keyword",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 50000,
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "min_importance": {
+            "default": 0,
+            "maximum": 10,
+            "minimum": 0,
+            "title": "Min Importance",
+            "type": "integer"
+          },
+          "order": {
+            "default": "time",
+            "enum": [
+              "time",
+              "importance"
+            ],
+            "title": "Order",
+            "type": "string"
+          },
+          "before_id": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Before Id",
+            "type": "integer"
+          }
+        },
+        "title": "t_get_newsArguments"
+      },
+      "name": "get_news",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "新闻与快讯"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "投资日历：days<=90；可选 start=YYYYMMDD 指定历史起点、offset 分页；默认今日起。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "default": 7,
+            "maximum": 90,
+            "minimum": 1,
+            "title": "Days",
+            "type": "integer"
+          },
+          "limit": {
+            "default": 100,
+            "maximum": 500,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 50000,
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "start": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "title": "t_get_calendarArguments"
+      },
+      "name": "get_calendar",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "投资日历"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "A股公司 F10 文本（section=all|profile|company|finance|operate；profile=概要，company=公司资料，finance=财务诊断/指标，operate=经营分析；max_chars<=20000），code 可传 600519/600519.SH。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "section": {
+            "default": "all",
+            "enum": [
+              "all",
+              "profile",
+              "company",
+              "finance",
+              "operate"
+            ],
+            "title": "Section",
+            "type": "string"
+          },
+          "max_chars": {
+            "default": 2000,
+            "maximum": 20000,
+            "minimum": 200,
+            "title": "Max Chars",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "t_get_f10Arguments"
+      },
+      "name": "get_f10",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "A股 F10 公司资料"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "热榜（typ=hour|day；主要采集小时榜 hour，day 可能无数据；最新快照 top N，limit<=200）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "typ": {
+            "default": "hour",
+            "enum": [
+              "hour",
+              "day"
+            ],
+            "title": "Typ",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "title": "t_get_hot_rankArguments"
+      },
+      "name": "get_hot_rank",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "热榜"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "数据同步状态：各接口 last_ok/last_date/err；err_only=true 只看失败（total/ok/err 仍为全量统计）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "err_only": {
+            "default": false,
+            "title": "Err Only",
+            "type": "boolean"
+          }
+        },
+        "title": "t_get_sync_statusArguments"
+      },
+      "name": "get_sync_status",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "数据同步状态"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "数据新鲜度总览：L1 心跳/最新快照、同步汇总、新闻/F10/日历、库大小。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "title": "t_get_freshnessArguments"
+      },
+      "name": "get_freshness",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "数据新鲜度"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "平台 Agent 接入指南（Markdown）：认证/格式/端点/配方/错误自愈/限制。先读它再开发；可选 section 只返回标题包含该关键字的章节。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "section": {
+            "default": "",
+            "title": "Section",
+            "type": "string"
+          }
+        },
+        "title": "t_get_agent_guideArguments"
+      },
+      "name": "get_agent_guide",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "Agent 接入指南"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "平台口径定义：代码/日期格式、单位（日频与 L1）、复权、涨跌停封单规则、L2 边界等。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "title": "t_get_definitionsArguments"
+      },
+      "name": "get_definitions",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "数据口径定义"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "任务路由：按 goal 关键词返回推荐入口（primary_tool/primary_endpoint、fallback_tools、scope、注意事项）。不确定先调哪个工具时先调本工具；goal 为空返回全部 12 条（确定性匹配，不做语义猜测）。样例：goal='今天连板梯队' / '个股公告' / '找表'。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "default": "",
+            "title": "Goal",
+            "type": "string"
+          }
+        },
+        "title": "t_get_task_routesArguments"
+      },
+      "name": "get_task_routes",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "任务路由"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "元数据搜索（先搜后查）：按关键词 q 在 meta.table_doc/field_doc/definitions 中找候选表/字段/口径，返回 describe_table 路径；只搜当前 key 有 read scope 的 schema（market/l1/news）。样例：q='成交额' / '涨停原因' / '复权'；limit<=100（默认 20）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "description": "搜索关键词，如 成交额 / 涨停原因 / 龙虎榜 / 复权",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Q",
+            "type": "string"
+          },
+          "schema": {
+            "default": "",
+            "enum": [
+              "",
+              "market",
+              "l1",
+              "news"
+            ],
+            "title": "Schema",
+            "type": "string"
+          },
+          "target": {
+            "default": "all",
+            "enum": [
+              "all",
+              "table",
+              "field",
+              "definition"
+            ],
+            "title": "Target",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "description": "返回条数上限（默认 20）",
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "title": "t_search_metaArguments"
+      },
+      "name": "search_meta",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "元数据搜索"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "内容混合检索（新闻/公告/研报/F10/公共资讯）：关键词精确匹配 + 向量语义召回（RRF 融合）；sources=news,archive,f10,research,anns（省略=当前 key 有权限的全部来源）；mode=hybrid|lexical；date_from/date_to=YYYYMMDD、code=6位股票代码过滤；limit<=50（默认10，>20 消耗重查询额度）、offset<=100；hybrid 在向量模型不可用时自动降级 lexical 并在 warnings/embedding 标明。样例：q='贵州茅台分红' / '人工智能行业最新动态'。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "description": "检索内容/关键词",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Q",
+            "type": "string"
+          },
+          "sources": {
+            "default": "",
+            "title": "Sources",
+            "type": "string"
+          },
+          "mode": {
+            "default": "hybrid",
+            "enum": [
+              "hybrid",
+              "lexical"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "limit": {
+            "default": 10,
+            "maximum": 50,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 100,
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "date_from": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "title": "Date From",
+            "type": "string"
+          },
+          "date_to": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "title": "Date To",
+            "type": "string"
+          },
+          "code": {
+            "default": "",
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "title": "t_search_contentArguments"
+      },
+      "name": "search_content",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "内容混合检索"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "获取公告/研报 PDF 抽取全文：source=announcement|research；url 或 doc_id 二选一（search_content 结果的 url/doc_id 可直接传入）。返回 status/content/char_count/page_count/note；未抓取返回 404+hint，可用原文 URL 兜底。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "default": "announcement",
+            "enum": [
+              "announcement",
+              "research"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "url": {
+            "default": "",
+            "title": "Url",
+            "type": "string"
+          },
+          "doc_id": {
+            "default": "",
+            "title": "Doc Id",
+            "type": "string"
+          }
+        },
+        "title": "t_get_content_textArguments"
+      },
+      "name": "get_content_text",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "公告研报全文"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "我的配额/权限自查：今日普通请求用量与剩余、重查询独立额度 heavy_quota、有效工具清单 allowed_tools/blocked_tools 与可用端点；本工具本身计 1 次普通配额。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "title": "t_get_my_usageArguments"
+      },
+      "name": "get_my_usage",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "我的配额与权限"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "连接自检：数据库/语义层/口径/最新 day_state/权限与有效工具/版本与升级链接；返回 ok + checks[]；新接入、换 key 或怀疑权限问题时先调一次。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "title": "t_get_selfcheckArguments"
+      },
+      "name": "get_selfcheck",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "连接自检"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "向平台提交问题反馈/数据纠错/文档建议/功能需求（提交给管理员人工跟进）；当用户或你自己遇到工具报错、数据缺失/口径疑问、文档不清、缺少能力时主动调用。category=bug|data|docs|feature|other；message 必填 5~2000 字；建议带 request_id（错误响应/信封里的 request_id）、tool、expected/actual、context；禁止填写 API key、token、密码或完整隐私数据。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "enum": [
+              "bug",
+              "data",
+              "docs",
+              "feature",
+              "other"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "message": {
+            "description": "问题/建议描述（5~2000 字）",
+            "maxLength": 2000,
+            "minLength": 5,
+            "title": "Message",
+            "type": "string"
+          },
+          "severity": {
+            "default": "normal",
+            "enum": [
+              "low",
+              "normal",
+              "high"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "tool": {
+            "default": "",
+            "title": "Tool",
+            "type": "string"
+          },
+          "request_id": {
+            "default": "",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "expected": {
+            "default": "",
+            "title": "Expected",
+            "type": "string"
+          },
+          "actual": {
+            "default": "",
+            "title": "Actual",
+            "type": "string"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Context"
+          }
+        },
+        "required": [
+          "category",
+          "message"
+        ],
+        "title": "t_submit_feedbackArguments"
+      },
+      "name": "submit_feedback",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "提交反馈"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "每日涨跌停复盘：涨停/炸板/跌停列表、连板梯队与分层、涨停原因标签；默认 limit=30，offset 分页；limit>100 消耗重查询额度。样例：今天涨停梯队和原因。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "title": "Date",
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "maximum": 500,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 50000,
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          }
+        },
+        "title": "t_get_limit_statsArguments"
+      },
+      "name": "get_limit_stats",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "涨跌停统计"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "龙虎榜：个股榜（按原因逐行，支持 limit/offset 分页）+机构/营业部明细（去重，支持 inst_limit/inst_offset 分页）+席位净买聚合（去重）；默认 limit=20、inst_limit=0(自动≤20)。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "title": "Date",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "maximum": 500,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 50000,
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "inst_limit": {
+            "default": 0,
+            "maximum": 500,
+            "minimum": 0,
+            "title": "Inst Limit",
+            "type": "integer"
+          },
+          "inst_offset": {
+            "default": 0,
+            "maximum": 50000,
+            "minimum": 0,
+            "title": "Inst Offset",
+            "type": "integer"
+          }
+        },
+        "title": "t_get_lhbArguments"
+      },
+      "name": "get_lhb",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "龙虎榜"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "盘前集合竞价数据（market.auction_daily，按成交额排序；支持 offset 分页；完整历史可直接用）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "title": "Date",
+            "type": "string"
+          },
+          "limit": {
+            "default": 100,
+            "maximum": 500,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 50000,
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          }
+        },
+        "title": "t_get_auctionArguments"
+      },
+      "name": "get_auction",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "集合竞价"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "09:25 集合竞价首帧（l1.auction_snapshot，无则回退 market.auction_daily+warnings）；sort=amount|pct|vol；limit 默认 100、支持 offset，可用 has_more 判断是否还有更多",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "title": "Date",
+            "type": "string"
+          },
+          "sort": {
+            "default": "amount",
+            "enum": [
+              "amount",
+              "pct",
+              "vol"
+            ],
+            "title": "Sort",
+            "type": "string"
+          },
+          "limit": {
+            "default": 100,
+            "maximum": 6000,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 50000,
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          }
+        },
+        "title": "t_get_auction_snapshotArguments"
+      },
+      "name": "get_auction_snapshot",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "竞价首帧快照"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "题材/板块：A 股行业/概念指数涨幅前排涨幅前排（排除港股与策略指数）+ 涨停行业；支持 offset 翻页。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "title": "Date",
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 50000,
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          }
+        },
+        "title": "t_get_themeArguments"
+      },
+      "name": "get_theme",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "题材与行业指数"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "开盘窗口：每交易日 09:45 后的涨跌家数/绿盘比例快照。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "title": "Date",
+            "type": "string"
+          }
+        },
+        "title": "t_get_openwinArguments"
+      },
+      "name": "get_openwin",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "开盘窗口"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "全市场分时成交额（亿元，按 hhmm 序列；自 2026-12-04）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "title": "Date",
+            "type": "string"
+          }
+        },
+        "title": "t_get_mkt_amtArguments"
+      },
+      "name": "get_mkt_amt",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "全市场分时成交额"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "行业分时累计成交额（行业分类（2021 版）一级行业 L1，单位元，按 hhmm 序列；由 l1.bar 每分钟聚合，用于行业同刻成交额倍数/闸⑧；重查询）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "title": "Date",
+            "type": "string"
+          },
+          "level": {
+            "const": "L1",
+            "default": "L1",
+            "description": "L1",
+            "title": "Level",
+            "type": "string"
+          }
+        },
+        "title": "t_get_sector_amtArguments"
+      },
+      "name": "get_sector_amt",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "行业分时成交额"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "历史分钟线（1min/5min，归档文件每日收盘后自动追加，limit<=2000，默认 100；单日完整约 241 根请显式传 limit>=241 或 date）：symbol、freq、date；返回 total/has_more/truncated_note。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "description": "股票代码字符串，如 600519/600519.SH",
+            "title": "Symbol",
+            "type": "string"
+          },
+          "freq": {
+            "default": "1min",
+            "description": "1min 或 5min",
+            "enum": [
+              "1min",
+              "5min"
+            ],
+            "title": "Freq",
+            "type": "string"
+          },
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD；省略时返回归档窗口内最新跨日数据",
+            "pattern": "^(\\d{8})?$",
+            "title": "Date",
+            "type": "string"
+          },
+          "limit": {
+            "default": 100,
+            "description": "返回最近 N 根（默认 100；单日完整 1min 约 241 根）",
+            "maximum": 2000,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "title": "t_get_minutesArguments"
+      },
+      "name": "get_minutes",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "历史分钟线"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "数据质量自检（12 项：sync_errors/l1_snapshot_fresh/core_tables_complete/limit_list_latest/news_recency/l1_agg_fresh/intraday_events/registry_coverage/auction_snapshot_today/minutes_coverage/news_source_stale/deliver_webhook_backlog；status=ok|warn|fail；消耗重查询独立额度）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "title": "t_get_data_qualityArguments"
+      },
+      "name": "get_data_quality",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "数据质量自检"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "数据血缘：关键表的数据来源、采集方式、更新频率与对应端点。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "title": "t_get_lineageArguments"
+      },
+      "name": "get_lineage",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "数据血缘"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "【场景包】每日复盘：市场涨跌/成交、涨停炸板/连板梯队、题材、龙虎榜、资金流、日历，一次返回完整上下文（含 quality_ok/warnings/snapshot_id）。可选 date=YYYYMMDD。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "title": "Date",
+            "type": "string"
+          }
+        },
+        "title": "t_get_daily_reviewArguments"
+      },
+      "name": "get_daily_review",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "每日复盘场景包"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "【场景包】连板梯队：涨停/炸板/跌停、连板分层、晋级率、昨日涨停今日溢价、涨停原因；limit=每个列表返回上限（默认 50）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "title": "Date",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 300,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "title": "t_get_limit_ladderArguments"
+      },
+      "name": "get_limit_ladder",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "连板梯队场景包"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "【场景包】个股一页纸：基础资料/实时快照/日线与估值/涨跌停价/概念/F10/财报/近期上榜/新闻。必填 symbol=600519（MCP 仅用 symbol；REST 路径参数为 code）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "minLength": 1,
+            "title": "Symbol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "title": "t_get_stock_sheetArguments"
+      },
+      "name": "get_stock_sheet",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "个股一页纸"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "【场景包】盘前竞价简报：昨日涨停梯队与观察股、集合竞价、隔夜新闻、两日日历。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "title": "t_get_morning_briefArguments"
+      },
+      "name": "get_morning_brief",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "盘前简报"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "【场景包】题材雷达：题材涨幅前排、涨停行业、Top题材成分股、热点股、涨停龙头。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "title": "Date",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 50000,
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          }
+        },
+        "title": "t_get_theme_radarArguments"
+      },
+      "name": "get_theme_radar",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "题材雷达"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "【场景包】行业/概念强度：各行业涨跌家数/成交额/封板数、题材涨幅前排、涨停行业与龙头。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "title": "Date",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "title": "t_get_sector_packArguments"
+      },
+      "name": "get_sector_pack",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "行业概念强度"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "【场景包】事件流：近 days 天公告、业绩预告/快报、分红、研报（可按日期倒序）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "title": "Date",
+            "type": "string"
+          },
+          "days": {
+            "default": 7,
+            "maximum": 60,
+            "minimum": 1,
+            "title": "Days",
+            "type": "integer"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "title": "t_get_event_packArguments"
+      },
+      "name": "get_event_pack",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "公告研报事件流"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "龙虎榜席位画像：近 days 天上榜次数/净买/偏好个股与最近明细。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "seat": {
+            "title": "Seat",
+            "type": "string"
+          },
+          "days": {
+            "default": 30,
+            "maximum": 365,
+            "minimum": 1,
+            "title": "Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seat"
+        ],
+        "title": "t_get_lhb_seatArguments"
+      },
+      "name": "get_lhb_seat",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "龙虎榜席位画像"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "盘中事件历史（保留3天）：kind=limit_seal|limit_open|limit_reseal|surge，可选 date/limit（默认 20，带 has_more）/offset。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "title": "Date",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "enum": [
+              "",
+              "limit_seal",
+              "limit_open",
+              "limit_reseal",
+              "surge"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "maximum": 1000,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 50000,
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "before_id": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Before Id",
+            "type": "integer"
+          }
+        },
+        "title": "t_get_intraday_eventsArguments"
+      },
+      "name": "get_intraday_events",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "盘中事件历史"
+    }
+  ],
+  "resources": [
+    {
+      "description": "A股行情数据平台接入指南（认证/格式/端点/配方/错误）",
+      "mimeType": "text/markdown",
+      "name": "Agent 接入指南",
+      "uri": "guhang://guide"
+    },
+    {
+      "description": "代码/日期/单位/复权/涨跌停/采样边界等口径",
+      "mimeType": "application/json",
+      "name": "平台口径定义",
+      "uri": "guhang://definitions"
+    }
+  ],
+  "prompts": [
+    {
+      "arguments": [
+        {
+          "name": "date",
+          "required": false
+        }
+      ],
+      "description": "每日复盘模板：场景包优先，一次拿全上下文",
+      "name": "daily-review"
+    },
+    {
+      "arguments": [],
+      "description": "盘前简报模板：昨日涨停观察股+竞价+隔夜新闻+日历",
+      "name": "morning-brief"
+    },
+    {
+      "arguments": [
+        {
+          "name": "date",
+          "required": false
+        }
+      ],
+      "description": "涨停/连板梯队分析模板（场景包优先）",
+      "name": "limitup-ladder"
+    },
+    {
+      "arguments": [
+        {
+          "name": "date",
+          "required": false
+        }
+      ],
+      "description": "集合竞价复盘模板：09:25 首帧/竞价额/竞价溢价",
+      "name": "auction-review"
+    },
+    {
+      "arguments": [
+        {
+          "name": "date",
+          "required": false
+        }
+      ],
+      "description": "回测标准取数模板：EOD 后复权截面 + 分钟线 + 复权因子",
+      "name": "backtest-data"
+    }
+  ]
+}
