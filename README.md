@@ -20,7 +20,7 @@
 
 ### WorkBuddy
 
-入口：左侧「专家 · 技能 · 连接器」→「连接器」→ 右上角「自定义连接器」→「配置 MCP」。
+入口：左侧「专家 · 技能 · 连接器」→「连接器」→ 右上角「自定义连接器」→「添加 MCP」→ 粘贴 JSON → 保存；首次连接在列表点「信任」，确认 `guhang` 已启用。
 也可编辑 `~/.workbuddy/mcp.json`（项目级：`<项目>/.workbuddy/mcp.json`）：
 
 ```json
@@ -36,28 +36,28 @@
 }
 ```
 
-保存后回到连接器列表点击**信任**并启用（5.6.0+ 一般即时生效，旧版重启客户端）。
+保存后回到连接器列表点击**信任**并启用（5.6.0+ 一般即时生效，旧版重启客户端）。随后左侧「新建任务」发送第一句复盘提问即可。
 详见 [WorkBuddy 接入教程](https://guhang123.com/guides/workbuddy-a-share-mcp)。
 
 ### 豆包工作（豆包桌面客户端）
 
-入口：左侧「连接器 · 技能 · 伙伴」→ 右上角「添加」→「新建自定义连接器」：
+入口：左侧「插件·技能」→ 右上角「添加」→「新建自定义连接器」：
 
 - 服务器名称：`guhang`
 - 传输类型：`HTTP`
 - 服务器 URL：`https://guhang123.com/mcp`
 - 自定义 Headers：`Authorization` = `Bearer ghk_你的Key`（保留 Bearer 后的空格）
 
-保存并启用后新建对话使用。详见 [豆包工作接入教程](https://guhang123.com/guides/doubao-a-share-mcp)。
+保存并启用后，必须切到**工作模式**（「新工作任务」）提问；对话模式不会调用自定义 MCP 连接器。详见 [豆包工作接入教程](https://guhang123.com/guides/doubao-a-share-mcp)。
 
 ### 千问办公（QwenWork）
 
-入口：桌面客户端左侧「扩展 → 连接器」→ 右上角「添加」→ 粘贴 JSON 配置，或手动填写（地址 + Bearer Token / API Key，Header 名 `Authorization`、前缀 `Bearer `）。
+入口：左侧「技能·扩展」→ 顶部「连接器」→「添加」→「手动填写配置」；服务器类型选 `Streamable HTTP`（不要选带 API Key ZIP 的变体），名称 `guhang`，URL `https://guhang123.com/mcp`，Header 名 `Authorization`、值 `Bearer ghk_你的Key`（两处占位符都需要手动输入）。保存后到「我的」确认 `guhang` 绿色开关已开启，再新建任务。
 配置见 [`harness/qianwen/mcp.json`](harness/qianwen/mcp.json)。详见 [千问办公接入教程](https://guhang123.com/guides/qianwen-office-a-share-mcp)。
 
 ### DeepSeek Harness（DSH）
 
-在 DSH 的 MCP 管理/配置文件中添加 Streamable HTTP 服务（导入 `mcpServers` JSON 或手动填写）：URL `https://guhang123.com/mcp`，Header `Authorization: Bearer ghk_你的Key`。DSH 仍在快速迭代，字段名以当前版本配置页为准；保存后重启/重新加载连接。详见 [DSH 接入教程](https://guhang123.com/guides/deepseek-harness-a-share-mcp)。
+先进入「插件 → 已安装 → 实验性插件」，打开「连接器」开关（默认关闭）；再进入「连接器 → 添加 MCP 服务器」：传输选 `Streamable HTTP`（不是 `Streamable HTTP (API Key)`），名称 `guhang`，URL `https://guhang123.com/mcp`，Bearer 令牌直接填原始 `ghk_...` Key。保存后点小齿轮「测试连接」，应显示连接成功、共 50 个工具。详见 [DSH 接入教程](https://guhang123.com/guides/deepseek-harness-a-share-mcp)。
 
 ### 其他客户端
 

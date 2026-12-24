@@ -1,9 +1,9 @@
 # DeepSeek Harness（DSH）接入股航 MCP
 
 1. 免费注册并复制 Key：https://guhang123.com/me#register
-2. 打开 DSH 的 MCP 管理/配置文件，选择「添加连接 → 手动配置」或「导入 JSON / mcpServers」。
-3. 手动配置：传输 `Streamable HTTP`，名称 `guhang`，URL `https://guhang123.com/mcp`，Header `Authorization: Bearer ghk_你的Key`。
-4. 如当前版本使用 YAML/配置文件，把同样的 URL 与 Header 写入对应 MCP 服务条目（字段名以 DSH 当前版本为准）；保存后重启或重新加载连接。
-5. 验证：调用 `get_selfcheck`，再查询 `600519` 最新行情。
+2. 进入「插件 → 已安装 → 实验性插件」，打开「连接器」开关（默认关闭）。
+3. 进入「连接器 → 添加 MCP 服务器」：传输选 `Streamable HTTP`（不是 `Streamable HTTP (API Key)`），名称 `guhang`，URL `https://guhang123.com/mcp`，Bearer 令牌直接填原始 `ghk_...` Key。
+4. 保存后点小齿轮「测试连接」，应显示连接成功、共 50 个工具。
+5. 在工作区会话里提问，先让 Agent 调 `get_selfcheck` 验证，再查 `600519` 最新行情。
 
 详细教程：https://guhang123.com/guides/deepseek-harness-a-share-mcp
