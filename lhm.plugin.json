@@ -2,7 +2,7 @@
   "identifier": "yaoyi0427-guhang-mcp",
   "name": "Guhang A-Share Market Data MCP",
   "version": "0.9.0",
-  "description": "Read-only A-share market data MCP with 43 tools for quotes, limit-up review, sectors, news, and fundamentals.",
+  "description": "A-share intraday realtime feature layer MCP with 50 read-only tools: seal lifecycle, order pressure, sentiment, theme linkage, quotes, limit-up, sectors, news and fundamentals.",
   "author": "yaoyi0427",
   "authorUrl": "https://github.com/yaoyi0427",
   "homepage": "https://guhang123.com/mcp-guide",
@@ -1794,6 +1794,257 @@
         "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
       },
       "title": "盘中事件历史"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "【实时主入口】盘中实时特征概览：情绪、涨停池特征 Top、最近封板/开板/回封事件；非交易时段或无样本时明确回退最新盘后口径并写 warnings。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20,
+            "title": "Limit"
+          }
+        },
+        "title": "t_get_live_featuresArguments"
+      },
+      "name": "get_live_features",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "盘中实时特征"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "涨停池实时特征：首封时间、开板/回封次数、封单额/成交额、开板回撤、同行业首封序位；支持 offset 分页与 detail=summary|full（full 需 Pro/Team）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "default": "",
+            "title": "Date"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50,
+            "title": "Limit"
+          },
+          "detail": {
+            "type": "string",
+            "default": "summary",
+            "enum": [
+              "summary",
+              "full"
+            ],
+            "title": "Detail"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50000,
+            "default": 0,
+            "title": "Offset"
+          }
+        },
+        "title": "t_get_limit_liveArguments"
+      },
+      "name": "get_limit_live",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "涨停池实时特征"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "题材/行业联动：题材涨幅前排、涨停行业统计；可选 date=YYYYMMDD、limit<=100。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "default": "",
+            "title": "Date"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 30,
+            "title": "Limit"
+          }
+        },
+        "title": "t_get_sector_linkageArguments"
+      },
+      "name": "get_sector_linkage",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "题材/行业联动"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "情绪特征日序列：涨停/炸板/跌停、封板率、最高板，含最新盘中近似值（如有）。days<=120。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120,
+            "default": 20,
+            "title": "Days"
+          }
+        },
+        "title": "t_get_sentiment_liveArguments"
+      },
+      "name": "get_sentiment_live",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "盘中情绪特征"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "特征事件时间线：首封/开板/回封/急拉/封单骤降等事实事件（非买卖信号）；支持 date、kind、limit、after_id、before_id、order=asc|desc。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "default": "",
+            "title": "Date"
+          },
+          "kind": {
+            "type": "string",
+            "default": "",
+            "title": "Kind"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100,
+            "title": "Limit"
+          },
+          "after_id": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "title": "After Id"
+          },
+          "before_id": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "title": "Before Id"
+          },
+          "order": {
+            "type": "string",
+            "default": "",
+            "enum": [
+              "",
+              "asc",
+              "desc"
+            ],
+            "title": "Order"
+          }
+        },
+        "title": "t_get_feature_eventsArguments"
+      },
+      "name": "get_feature_events",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "特征事件时间线"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "【盘中特征摘要包】情绪 + 涨停池特征 + 事件时间线；可选 date=YYYYMMDD；只陈述事实与证据，不含预测或买卖建议。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "default": "",
+            "title": "Date"
+          }
+        },
+        "title": "t_get_intraday_briefArguments"
+      },
+      "name": "get_intraday_brief",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "盘中特征摘要包"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "实时特征字典：全部 20 个特征的公式、单位、口径版本、局限与免费范围。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "title": "t_get_feature_dictArguments"
+      },
+      "name": "get_feature_dict",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      },
+      "title": "实时特征字典"
     }
   ],
   "resources": [

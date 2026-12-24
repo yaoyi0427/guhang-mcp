@@ -12,7 +12,7 @@ jobs:
           import json, pathlib, sys
           for p in pathlib.Path('.').rglob('*.json'):
               json.loads(p.read_text(encoding='utf-8'))
-          bad = ['tushare','10jqka','同花顺','东方财富','财联社','巨潮']
+          bad = ['tushare','10jqka','同花顺','东方财富','财联社','巨潮','申万','腾讯','tencent','gtimg','cctv','央视','新浪','雪球','开盘啦','kpl','eastmoney','cninfo']
           for p in list(pathlib.Path('.').rglob('*.md')) + list(pathlib.Path('.').rglob('*.json')):
               low = p.read_text(encoding='utf-8', errors='ignore').lower()
               if any(b in low for b in bad):

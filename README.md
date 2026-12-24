@@ -1,6 +1,6 @@
-# 股航123（guhang）A股行情数据 MCP
+# 股航123（guhang）A股盘中实时特征信息层 MCP
 
-> 免费、只读的 A 股行情与数据远程 MCP：Streamable HTTP，43 个工具、7 个即用场景包、5 个 Prompts。
+> A 股盘中实时特征信息层：Streamable HTTP，50 个只读工具、8 个即用场景包、20 个实时特征、5 个 Prompts。
 > 官网：https://guhang123.com · 接入指南：https://guhang123.com/mcp-guide · 指南中心：https://guhang123.com/guides
 
 **只读数据服务**：不提供证券投资咨询、预测、评级、荐股、代客理财或交易下单；所有示例仅作数据展示，不构成投资建议。
@@ -9,8 +9,8 @@
 
 - **远程 MCP 端点**：`https://guhang123.com/mcp`（Streamable HTTP）
 - **认证**：`Authorization: Bearer ghk_...`（免费注册获取，只读 Key）
-- **能力**：行情快照、1/5 分钟归档、每日行情/估值/复权、涨跌停复盘、连板梯队、龙虎榜、集合竞价、题材/行业、公告研报/新闻、F10、投资日历、SSE 实时流、7 个场景包
-- **免费额度**：普通 30 次/分钟、1000 次/日；重查询 10 次/分钟、200 次/日（以 `/v1/register/policy` 为准）
+- **能力**：盘中实时特征（封板生命周期/首封/开板/回封/封单额/封单占成交额/开板回撤/同行业首封序位/情绪/题材联动）、行情快照、1/5 分钟归档、每日行情/估值/复权、涨停/连板/龙虎榜/集合竞价、公告研报/新闻、F10、SSE 实时流、8 个场景包
+- **Free 入门额度**：普通 10 次/分钟、60 次/日；重查询 3 次/分钟、15 次/日；含 8 个基础实时特征与近 3 个交易日摘要，无 SSE/导出（以 `/v1/register/policy` 与 `/pricing` 为准）
 - **免费 Key**：https://guhang123.com/me#register （中国大陆手机号 + 短信验证码 + 设置密码）
 - **免登录体验**：https://guhang123.com/try （结果截断、按 IP 限流）
 
@@ -30,7 +30,7 @@
       "type": "http",
       "url": "https://guhang123.com/mcp",
       "headers": { "Authorization": "Bearer ghk_你的Key" },
-      "description": "股航123 A股行情、复盘、公告数据（只读）"
+      "description": "股航123 A股盘中实时特征、行情与公告数据（只读）"
     }
   }
 }
@@ -72,11 +72,11 @@
 
 1. `get_selfcheck` —— 确认连接、权限与有效工具；
 2. `get_quote`（`symbols="600519"`）—— 验证行情快照；
-3. `get_daily_review` —— 每日复盘场景包（市场、涨停梯队、题材、龙虎榜、公告事件）。
+3. `get_live_features` —— 盘中实时特征概览（情绪、涨停池特征 Top、封板/开板/回封事件）；`get_intraday_brief` 为盘中摘要场景包。
 
 示例提问（只做数据查询，不要索要买卖建议）：
 
-- “复盘最近一个交易日 A 股：涨停/炸板/跌停、连板梯队和主要题材。”
+- “现在盘中谁先封板、开板几次、多久回封、封单多厚？请列事实与 warnings，不要给投资建议。”
 - “查 600519 的行情、估值、F10 和最近公告要点。”
 - “今天哪些题材涨停家数最多？哪些行业成交额居前？”
 - “查询 600519 最近 5 天日线，并说明成交量单位。”
@@ -87,7 +87,7 @@
 - [`sdk/js/`](sdk/js/)：零依赖 ESM JS/TS SDK（REST + SSE）
 - [`harness/`](harness/)：WorkBuddy / 豆包 / 千问办公 / DSH / Qoder 配置模板
 - [`examples/`](examples/)：各客户端接入示例
-- [`docs/tools.md`](docs/tools.md)：43 个只读工具概览
+- [`docs/tools.md`](docs/tools.md)：50 个只读工具概览
 - [`docs/free-key.md`](docs/free-key.md)：免费 Key 获取与额度
 - [`server.json`](server.json)：官方 MCP Registry 元数据
 - `guhang-skill-0.9.0.zip`：Agent Skill 发布包
@@ -95,7 +95,7 @@
 ## 边界与限制
 
 - 仅只读公开市场数据查询；不提供交易、荐股、评级、预测或收益承诺。
-- 分钟归档自 2025-01-02 起；L1 快照保留最近 2 个交易日；无 L2 逐笔/委托队列。
+- 分钟归档自 2025-01-02 起；L1 快照保留最近 2 个交易日；无 L2 逐笔/委托队列；3 秒采样下开板/回封次数为下界，单档盘口仅近似封单额。
 - 缺失数据会在响应 `warnings` / `quality_ok` 中说明，不编造。
 - 客户端名称仅作接入示例，商标归各自权利人所有，不代表任何合作、授权或背书关系。
 - 更多机器入口：[llms.txt](https://guhang123.com/llms.txt) · [agents.md](https://guhang123.com/agents.md) · [manifest](https://guhang123.com/v1/manifest) · [OpenAPI](https://guhang123.com/v1/openapi.json)
