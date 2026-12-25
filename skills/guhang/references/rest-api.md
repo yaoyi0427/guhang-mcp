@@ -104,7 +104,7 @@
 |---|---|---|
 | `catalog_tables` | `read:market` | 列出数据表（market/l1/news） |
 | `describe_table` | `read:market` | 表结构+语义口径+样例 |
-| `query_market` | `read:market` | 通用查询 market.* 表（支持 code/codes≤200 批量、日期区间、filter、fields 投影；有日期列时按日期 DESC+代码 ASC 稳定排序；has_more 返回 next_offset/next_cursor keyset 游标；stock_profiles 附 history_start/history_days/listing_days） |
+| `query_market` | `read:market` | 通用查询 market.* 表（支持 code/codes≤200 批量、日期区间、filter、fields 投影；有日期列时按日期 DESC+代码 ASC 稳定排序；has_more 返回 next_offset 与 HMAC 签名 next_cursor（受套餐历史窗口约束、累计≥1000 行计重查询）；stock_profiles 附 history_start/history_days/listing_days） |
 | `get_quote` | `read:l1` | 实时最新快照（≤200 个代码；含 trade_date/is_stale/market_state/seal_amount；核心宽基与 883xxx 特色指数） |
 | `get_bars` | `read:l1` | L1 分钟 bar |
 | `get_day_state` | `read:l1` | 每日个股状态 |

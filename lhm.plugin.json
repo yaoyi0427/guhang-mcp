@@ -1,7 +1,7 @@
 {
   "identifier": "yaoyi0427-guhang-mcp",
   "name": "Guhang A-Share Market Data MCP",
-  "version": "0.9.22",
+  "version": "0.9.23",
   "description": "A-share intraday realtime feature layer MCP with 55 read-only tools: seal lifecycle, order pressure, sentiment, theme linkage, quotes, limit-up, sectors, news and fundamentals.",
   "author": "yaoyi0427",
   "authorUrl": "https://github.com/yaoyi0427",
@@ -2059,7 +2059,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "通用查询 market.* 表：table 必填；可选 date=YYYYMMDD 或 start_date/end_date=YYYYMMDD 日期区间、code（单代码）或 codes（逗号分隔最多 200 个代码，用于多股历史批量查询，二者不可同时传）、filter（如 limit=U 或 float_date>=20250101，多条件逗号分隔）、fields（列投影，逗号分隔，如 security_code,name,close）、limit<=200（全市场日频可用更大页至 2000，建议配合 fields）、offset<=50000，has_more 时响应带 next_offset 与 next_cursor（keyset 游标，继续传 cursor=next_cursor 且 offset=0 可无重复翻页；cursor 与 offset 互斥）。有日期列的表按 日期列 DESC + 代码 ASC 稳定排序。stock_profiles 会附带 history_start/history_end/history_days/listing_days。先 search_meta/describe_table 确认字段与单位；limit>100 消耗重查询独立额度；count 为当前页行数（非总数），has_more 精确判断是否有下一页。样例：daily 查 codes=300308.SZ,300502.SZ 区间；limit_daily_stats 查一年涨停。",
+      "description": "通用查询 market.* 表：table 必填；可选 date=YYYYMMDD 或 start_date/end_date=YYYYMMDD 日期区间、code（单代码）或 codes（逗号分隔最多 200 个代码，用于多股历史批量查询，二者不可同时传）、filter（如 limit=U 或 float_date>=20250101，多条件逗号分隔）、fields（列投影，逗号分隔，如 security_code,name,close）、limit<=200（全市场日频可用更大页至 2000，建议配合 fields）、offset<=50000，has_more 时响应带 next_offset 与 HMAC 签名 next_cursor（keyset 游标，继续传 cursor=next_cursor 且 offset=0 可无重复翻页；cursor 与 offset 互斥；受套餐历史窗口约束，累计≥1000 行计重查询）。有日期列的表按 日期列 DESC + 代码 ASC 稳定排序。stock_profiles 会附带 history_start/history_end/history_days/listing_days。先 search_meta/describe_table 确认字段与单位；limit>100 消耗重查询独立额度；count 为当前页行数（非总数），has_more 精确判断是否有下一页。样例：daily 查 codes=300308.SZ,300502.SZ 区间；limit_daily_stats 查一年涨停。",
       "inputSchema": {
         "properties": {
           "table": {
