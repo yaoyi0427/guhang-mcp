@@ -685,6 +685,18 @@ export class GuhangClient {
     });
   }
 
+  contentAnnouncement({ url = "", docId = "", maxChars = 6000, offset = 0 } = {}) {
+    return this.get("/v1/content/announcement", {
+      url, doc_id: docId, max_chars: maxChars, offset,
+    });
+  }
+
+  contentResearch({ url = "", docId = "", maxChars = 6000, offset = 0 } = {}) {
+    return this.get("/v1/content/research", {
+      url, doc_id: docId, max_chars: maxChars, offset,
+    });
+  }
+
   dailyReview(date = "", opts = {}) {
     let d = date;
     let o = opts || {};
