@@ -1,7 +1,7 @@
 {
   "identifier": "yaoyi0427-guhang-mcp",
   "name": "Guhang A-Share Market Data MCP",
-  "version": "0.9.25",
+  "version": "0.9.27",
   "description": "A-share intraday realtime feature layer MCP with 55 read-only tools: seal lifecycle, order pressure, sentiment, theme linkage, quotes, limit-up, sectors, news and fundamentals.",
   "author": "yaoyi0427",
   "authorUrl": "https://github.com/yaoyi0427",
@@ -311,7 +311,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "获取公告/研报 PDF 抽取全文：source=announcement|research；url 或 doc_id 二选一（search_content 结果的 content_doc_id 可直接传入；也兼容其 doc_id 与原文 URL）。返回 status/content/char_count/page_count/note；未抓取返回 404+hint。",
+      "description": "获取公告/研报 PDF 抽取全文：source=announcement|research；url 或 doc_id 二选一（search_content 结果的 content_doc_id 可直接传入；也兼容其 doc_id 与原文 URL）。返回 status/content/char_count/page_count/offset/truncated/next_offset/note；max_chars 默认 2000（上限 20000），可用 offset 续取；未抓取返回 404+hint。",
       "inputSchema": {
         "properties": {
           "source": {
@@ -329,6 +329,18 @@
           "doc_id": {
             "default": "",
             "type": "string"
+          },
+          "max_chars": {
+            "default": 2000,
+            "maximum": 20000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 500000,
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "type": "object"
