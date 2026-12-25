@@ -12,7 +12,7 @@
 | `bad_symbol` | 400 | 代码格式无法识别 | 股票示例 600519 / 600519.SH / sh600519；特色指数示例 871060.CI |
 | `bad_request` | 400 | 参数缺失/格式非法/超范围（表名/枚举/limit/days/offset 等） | 按 hint 修正参数；表名只允许 [a-z0-9_]；越界参数不再静默截断而是返回 400 |
 | `not_found` | 404 | 表不存在 / 该日期无数据（可能非交易日或尚未聚合） | 调用 /v1/meta/freshness 查看 trade_date 与最新数据日期；非交易日换最近交易日 |
-| `method_not_allowed` | 405 | 路径不支持该 HTTP 方法 | 数据端点均为 GET（仅 /v1/stream/ticket 为 POST） |
+| `method_not_allowed` | 405 | 路径不支持该 HTTP 方法 | 数据查询端点均为 GET；POST 仅用于 /v1/stream/ticket、/v1/feedback、/v1/register/* 等少量入口与 /mcp |
 | `unsupported_media_type` | 415 | POST /v1/stream/ticket 或 POST /mcp 携带的 Content-Type 非 application/json（缺省 Content-Type 时按 application/json 处理） | 发送 header Content-Type: application/json |
 | `payload_too_large` | 413 | 请求体超过 2MB 上限（统一返回错误信封） | 减小 JSON body；/mcp 超过 2MB 返回 JSON-RPC 413 |
 | `query_timeout` | 504 | query_market 查询超过 5s statement_timeout | 缩小 date/code 范围、降低 limit，或改用 /v1/day|/v1/quote|/v1/limit 等专用端点 |

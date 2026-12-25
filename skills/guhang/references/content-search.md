@@ -14,4 +14,4 @@
 - 降级与覆盖提示：向量模型未就绪/生成失败时 `mode_used=lexical`、`embedding.degraded=true` 且 `warnings` 说明；`embedding.index_coverage` 给出每个来源已索引文档数/最新日期/源最新日期，索引为空或落后源最新日期会写入 `warnings`，此时公告/研报自动改用源表关键词补充检索（`embedding.direct_fallback_sources`）并隐藏过期向量命中；语义相似不代表事实核验，必须核对原文、来源和日期。
 - 公告/研报正文：`GET /v1/content/announcement|research?url=...&max_chars=6000&offset=0` 或 MCP `get_content_text`（url/doc_id，max_chars 默认 2000，上限 20000）读取已抓取的 PDF 全文；
   响应含 `truncated/returned_chars/total_chars/next_offset`，用 `offset=next_offset` 续取；未抓取时返回 404+hint，用 `url` 访问原文兜底；`status=empty` 表示扫描件 PDF 无文本层；语义检索命中片段不等于事实核验。
-- 索引覆盖与状态：服务器执行 `guhang embed run` 增量更新（`guhang embed status` 查看；批量回填后 `guhang embed reindex` 补建索引）；`get_selfcheck` 返回 `search_index` 检查。
+- 索引覆盖与状态：平台持续增量更新内容索引；`get_selfcheck` 返回 `search_index` 检查与覆盖提示。

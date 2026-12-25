@@ -24,7 +24,7 @@
 | GET | `/v1/intraday/daily` | `read:l1` | 正式盘中/当日 OHLCV 聚合：open=09:30 首根连续竞价1min bar开盘（排除09:15-09:29竞价虚拟价，缺失回退09:30后首帧快照open），high/low=快照累计，close=最新价，vol=手，amount=元，pre_close/change/pct_chg，不复权；支持 codes≤200 批量、limit/offset；返回 market_state/is_intraday/is_final/as_of/units/note；非交易时段或快照>60s 标 is_stale。标准示例：GET /v1/intraday/daily?codes=600519,000001.SZ；收盘后官方口径用 /v1/query/market?table=daily&codes=...&start_date=&end_date= |
 | GET | `/v1/market` | `read:l1` | 当日市场概览（涨跌家数/成交额 + indices 核心宽基实时快照，闭市回退日线） |
 | GET | `/v1/rank` | `read:l1` | 榜单：seal 封单榜 / press 跌停封单 / amount 成交额榜 |
-| GET | `/v1/query/market` | `read:market` | 通用查询 market.* 表（table, date 或 start_date/end_date, code 或 codes≤200, filter=col=value/col>=value, fields=列投影, limit≤2000（>100 或 offset/游标累计≥1000 计重查询）, offset≤50000；有日期列时按 日期列 DESC + 代码 ASC 稳定排序；has_more/next_offset/next_cursor（keyset 游标，与 offset 互斥）精确翻页；code/codes 互斥；stock_profiles 附带 history_start/history_end/history_days/listing_days；limit_reason_list 当日官方未入库时自动并入盘中实时涨停原因，见 intraday_live_note；旧 query/ts 路径自动 301 到本端点并保留查询参数） |
+| GET | `/v1/query/market` | `read:market` | 通用查询 market.* 表（table, date 或 start_date/end_date, code 或 codes≤200, filter=col=value/col>=value, fields=列投影, limit≤2000（>100 或 offset/游标累计≥1000 计重查询）, offset≤50000；有日期列时按 日期列 DESC + 代码 ASC 稳定排序；has_more/next_offset/next_cursor（keyset 游标，与 offset 互斥）精确翻页；code/codes 互斥；stock_profiles 附带 history_start/history_end/history_days/listing_days；limit_reason_list 当日官方未入库时自动并入盘中实时涨停原因，见 intraday_live_note） |
 | GET | `/v1/hot` | `read:market` | 热榜最新快照 |
 | GET | `/v1/news` | `read:news` | 新闻/快讯/公告（hours/source/keyword/codes/date_from/date_to/session=tonight/limit≤200/offset；min_importance=0..10、order=time|importance、按标题跨来源去重） |
 | GET | `/v1/news/sources` | `read:news` | 新闻源健康状态 |
@@ -44,7 +44,7 @@
 | GET | `/v1/meta/sync` | `read:meta` | 数据同步状态 |
 | GET | `/v1/meta/quality` | `read:meta` | 数据质量自检（13 项：sync_errors/l1_snapshot_fresh/core_tables_complete/limit_list_latest/news_recency/l1_agg_fresh/intraday_events/registry_coverage/auction_snapshot_today/minutes_coverage/news_source_stale/deliver_webhook_backlog/feature_finalize；status=ok|warn|fail） |
 | GET | `/v1/meta/lineage` | `read:meta` | 数据血缘（关键表来源/采集方式/更新频率） |
-| GET | `/v1/meta/cache-stats` | `read:meta` | 缓存运行状态（本地/Redis 命中、字节、淘汰、错误） |
+| GET | `/v1/meta/cache-stats` | `read:meta` | 缓存运行状态（命中、字节、淘汰、错误） |
 | GET | `/v1/meta/stock-map` | `read:meta` | 全市场股票基础映射紧凑快照（security_code/symbol/name/board/area/industry/market/is_st/is_list_date；适合代码与名称映射刷新） |
 | GET | `/v1/meta/calendar` | `read:meta` | 交易日历覆盖范围元信息（range_start/range_end/count/open_days/today/covers_next_year；与 /v1/calendar 事件日历不同） |
 | GET | `/v1/me/usage` | `any` | 我的配额与今日用量（含重查询额度、有效工具清单、最近 5 条本人反馈 recent_feedback） |
@@ -52,6 +52,9 @@
 | GET | `/v1/feedback/{fid}` | `any` | 查询本人反馈处理进度（仅当前 Key/账号提交；返回 status=open|triaged|resolved|wontfix、admin_note、resolved_at、消息摘要等） |
 | GET | `/v1/me/feedback` | `any` | 我的反馈列表（当前 Key/账号，可按 status 过滤，limit≤100/offset 分页） |
 | GET | `/v1/status` | `public` | 平台公开状态 |
+| GET | `/v1/register/policy` | `public` | 免费政策、新用户 30 天 Pro 体验额度与短信注册状态（含 consent_version，用于注册请求的 policy_version） |
+| POST | `/v1/register/send-code` | `public` | 发送注册短信验证码（公开；body 需 phone、agree=true、policy_version=consent_version；同号 60 秒 1 次、每日 5 次） |
+| POST | `/v1/register/verify` | `public` | 验证手机号并自动生成只读 API Key（公开；body 需 phone、code、password、agree=true、policy_version；响应 key.key 为完整 Key，仅返回一次） |
 | GET | `/v1/limit` | `read:market` | 涨跌停复盘：涨停/炸板/跌停、连板梯队与分层、涨停原因；compact=true 仅核心列，parts 只取指定块，fields 投影行字段（如 security_code,name,limit_times,first_time,open_times,reason）；offset 作用于各块 |
 | GET | `/v1/lhb` | `read:market` | 龙虎榜：个股榜 + 机构/营业部明细 + 席位净买聚合 |
 | GET | `/v1/auction` | `read:market` | 盘前集合竞价（market.auction_daily，按成交额排序） |
