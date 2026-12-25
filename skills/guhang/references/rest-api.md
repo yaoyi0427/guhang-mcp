@@ -35,8 +35,8 @@
 | GET | `/v1/meta/catalog` | `read:market|l1|news` | 表清单（含中文名/说明；schema=market|l1|news） |
 | GET | `/v1/meta/search` | `any` | 元数据搜索（先搜后查）：跨表/字段/口径返回候选，再 describe_table/query_market |
 | GET | `/v1/search` | `read:news|read:market|read:f10` | 内容混合检索（新闻/公告/研报/F10/公共新闻）：关键词+向量RRF，支持 sources/date_from/date_to/code 过滤；向量不可用自动降级 lexical |
-| GET | `/v1/content/announcement` | `read:market` | 公告 PDF 抽取全文（url 或 doc_id；status=ok|empty|failed；未抓取 404+hint） |
-| GET | `/v1/content/research` | `read:market` | 研报 PDF 抽取全文（url 或 doc_id；status=ok|empty|failed；未抓取 404+hint） |
+| GET | `/v1/content/announcement` | `read:market` | 公告 PDF 抽取全文（url 或 doc_id；status=ok|empty|failed；未抓取 404+hint；支持 max_chars/offset 分页，返回 truncated/next_offset/returned_chars/total_chars） |
+| GET | `/v1/content/research` | `read:market` | 研报 PDF 抽取全文（url 或 doc_id；status=ok|empty|failed；未抓取 404+hint；支持 max_chars/offset 分页，返回 truncated/next_offset/returned_chars/total_chars） |
 | GET | `/v1/meta/selfcheck` | `any` | 连接自检：服务/数据库/语义层/权限/有效工具/重查询额度/版本与升级链接 |
 | GET | `/v1/meta/table/{name}` | `read:market|l1|news` | 表结构 + 语义口径 + 3 行样例（agent 必先调用） |
 | GET | `/v1/meta/definitions` | `read:*` | 平台口径定义（代码/日期/单位/复权/涨跌停/采样边界等） |
