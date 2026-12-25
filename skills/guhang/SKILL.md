@@ -2,14 +2,14 @@
 name: guhang
 description: "A股盘中实时特征信息层（guhang）Agent Skill：盘中封板生命周期（首封/开板/回封）、封单额/封成比、开板回撤、同题材首封序位、情绪与题材联动、实时行情/SSE、涨停/连板、集合竞价、龙虎榜、新闻公告/研报/F10 检索与历史数据。提供实时特征优先的 REST/MCP 入口、任务路由、配额自查与连接自检；仅作只读数据与事实查询，不构成投资建议。"
 metadata:
-  version: "0.9.39"
+  version: "0.9.40"
   homepage: "https://guhang123.com"
 ---
 
 # A股行情数据平台（guhang）
 
 A股盘中实时特征信息层：REST `/v1/*` + MCP `/mcp`（Streamable HTTP）+ SSE `/v1/stream/*`。
-本技能只做调用引导与安全自查，不内置 API Key；请先在官网首页用手机号验证后自动获取密钥（免费），并仅保存在本技能用户目录的 `config/guhang.json`（已 gitignore）。
+本技能只做调用引导与安全自查，不内置 API Key；请先在官网首页用手机号 + 验证码 + 设置密码注册后自动获取只读密钥（免费），并仅保存在本技能用户目录的 `config/guhang.json`（已 gitignore）。
 
 ## 首次使用
 

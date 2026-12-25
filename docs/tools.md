@@ -44,7 +44,7 @@
 - **`get_theme_radar`**（read:market）：【场景包】题材雷达（默认 compact=true；支持 sections）
 - **`get_sector_pack`**（read:market+read:l1）：【场景包】行业/概念强度（默认 compact=true；支持 sections）
 - **`get_event_pack`**（read:market）：【场景包】公告/研报/预告事件流
-- **`get_lhb_seat`**（read:market）：龙虎榜席位画像（【场景包】默认 compact=true；支持 sections）
+- **`get_lhb_seat`**（read:market）：龙虎榜席位画像（默认 compact=true；支持 sections）
 - **`get_portfolio_brief`**（read:market+read:l1+read:news）：【场景包】组合持仓批量（codes≤20 需分批；默认 compact=true，每页最多 min(10, limit) 只并返回 next_offset/next_codes；支持 sections/offset/max_news/max_announcements/max_events/omit_snippet/news_min_importance/news_title_only）
 - **`get_intraday_daily`**（read:l1）：当日/盘中 OHLCV 标准聚合（open=09:30 首根连续竞价 1min bar；codes≤200；limit≤500，limit>200 重查询）
 - **`get_intraday_events`**（read:l1）：盘中事件历史（封板/开板/回封/急拉；默认 limit=20，带 has_more）

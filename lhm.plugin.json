@@ -1,7 +1,7 @@
 {
   "identifier": "yaoyi0427-guhang-mcp",
   "name": "Guhang A-Share Market Data MCP",
-  "version": "0.9.39",
+  "version": "0.9.40",
   "description": "A-share intraday realtime feature layer MCP with 55 read-only tools: seal lifecycle, order pressure, sentiment, theme linkage, quotes, limit-up, sectors, news and fundamentals.",
   "author": "yaoyi0427",
   "authorUrl": "https://github.com/yaoyi0427",
@@ -89,7 +89,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "平台 Agent 接入指南（Markdown）：认证/格式/端点/配方/错误自愈/限制。无 section 时返回精简概览与章节目录（完整指南较大，避免一次性占满返回预算）；传 section（如 errors/mcp/sse/packs/limits/recipes/auth）按章节返回，可用 max_chars 控制单次字符上限（1000..30000，默认 6000）。",
+      "description": "平台 Agent 接入指南（Markdown）：认证/格式/端点/配方/错误自愈/限制。无 section 时返回精简概览与章节目录（完整指南较大，避免一次性占满返回预算）；传 section（如 errors/mcp/sse/packs/limits/recipes/auth/routes）按章节返回，可用 max_chars 控制单次字符上限（1000..30000，默认 6000）。",
       "inputSchema": {
         "properties": {
           "section": {

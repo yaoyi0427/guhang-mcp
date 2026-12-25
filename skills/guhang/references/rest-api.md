@@ -26,35 +26,36 @@
 | GET | `/v1/rank` | `read:l1` | 榜单：seal 封单榜 / press 跌停封单 / amount 成交额榜 |
 | GET | `/v1/query/market` | `read:market` | 通用查询 market.* 表（table, date 或 start_date/end_date, code 或 codes≤200, filter=col=value/col>=value, fields=列投影, limit≤2000（>100 或 offset/游标累计≥1000 计重查询）, offset≤50000；有日期列时按 日期列 DESC + 代码 ASC 稳定排序；has_more/next_offset/next_cursor（keyset 游标，与 offset 互斥）精确翻页；code/codes 互斥；stock_profiles 附带 history_start/history_end/history_days/listing_days；limit_reason_list 当日官方未入库时自动并入盘中实时涨停原因，见 intraday_live_note） |
 | GET | `/v1/hot` | `read:market` | 热榜最新快照 |
-| GET | `/v1/news` | `read:news` | 新闻/快讯/公告（hours/source/keyword/codes/date_from/date_to/session=tonight/limit≤200/offset；min_importance=0..10、order=time|importance、按标题跨来源去重） |
+| GET | `/v1/news` | `read:news` | 新闻/快讯/公告（hours/source/keyword/codes/date_from/date_to/session=tonight/limit≤200/offset；min_importance=0..10、order=time\|importance、按标题跨来源去重） |
 | GET | `/v1/news/sources` | `read:news` | 新闻源健康状态 |
 | GET | `/v1/calendar` | `read:news` | 投资日历（days≤90, limit≤500；解禁行附 code/float_date/float_share/float_ratio/float_ratio_pct） |
 | GET | `/v1/f10/{code}` | `read:f10` | A股 F10 文本（profile/company/finance/operate，max_chars≤20000） |
 | GET | `/v1/task-routes` | `public` | 任务路由表：按需求选场景包/工具/端点（goal 关键词过滤；无状态公开） |
 | GET | `/v1/meta/version` | `public` | 版本与更新感知：当前 version、min_skill_version、changelog_url、skill_url 与最新变更条目（结构化） |
-| GET | `/v1/meta/catalog` | `read:market|l1|news` | 表清单（含中文名/说明；schema=market|l1|news） |
+| GET | `/v1/meta/catalog` | `read:market|l1|news` | 表清单（含中文名/说明；schema=market\|l1\|news） |
 | GET | `/v1/meta/search` | `any` | 元数据搜索（先搜后查）：跨表/字段/口径返回候选，再 describe_table/query_market |
 | GET | `/v1/search` | `read:news|read:market|read:f10` | 内容混合检索（新闻/公告/研报/F10/公共新闻）：关键词+向量RRF，支持 sources/date_from/date_to/code 过滤；向量不可用自动降级 lexical |
-| GET | `/v1/content/announcement` | `read:market` | 公告 PDF 抽取全文（url 或 doc_id；status=ok|empty|failed；未抓取 404+hint；支持 max_chars/offset 分页，返回 truncated/next_offset/returned_chars/total_chars） |
-| GET | `/v1/content/research` | `read:market` | 研报 PDF 抽取全文（url 或 doc_id；status=ok|empty|failed；未抓取 404+hint；支持 max_chars/offset 分页，返回 truncated/next_offset/returned_chars/total_chars） |
+| GET | `/v1/content/announcement` | `read:market` | 公告 PDF 抽取全文（url 或 doc_id；status=ok\|empty\|failed；未抓取 404+hint；支持 max_chars/offset 分页，返回 truncated/next_offset/returned_chars/total_chars） |
+| GET | `/v1/content/research` | `read:market` | 研报 PDF 抽取全文（url 或 doc_id；status=ok\|empty\|failed；未抓取 404+hint；支持 max_chars/offset 分页，返回 truncated/next_offset/returned_chars/total_chars） |
 | GET | `/v1/meta/selfcheck` | `any` | 连接自检：服务/数据库/语义层/权限/有效工具/重查询额度/版本与升级链接 |
 | GET | `/v1/meta/table/{name}` | `read:market|l1|news` | 表结构 + 语义口径 + 3 行样例（agent 必先调用） |
 | GET | `/v1/meta/definitions` | `read:*` | 平台口径定义（代码/日期/单位/复权/涨跌停/采样边界等） |
 | GET | `/v1/meta/freshness` | `read:meta` | 数据新鲜度总览（L1/同步/新闻/F10/各表最新日期 + post_close_sla 盘后 SLA：各数据集 ready/pending/late、expected_trade_date、ready_at、latest_date、coverage + history_backfill：daily/adjust_factors 历史回补阶段 P1 近3年/P2 近4年/P3 近5年、当前 earliest、计划盘后窗口与状态） |
 | GET | `/v1/meta/sync` | `read:meta` | 数据同步状态 |
-| GET | `/v1/meta/quality` | `read:meta` | 数据质量自检（13 项：sync_errors/l1_snapshot_fresh/core_tables_complete/limit_list_latest/news_recency/l1_agg_fresh/intraday_events/registry_coverage/auction_snapshot_today/minutes_coverage/news_source_stale/deliver_webhook_backlog/feature_finalize；status=ok|warn|fail） |
+| GET | `/v1/meta/quality` | `read:meta` | 数据质量自检（13 项：sync_errors/l1_snapshot_fresh/core_tables_complete/limit_list_latest/news_recency/l1_agg_fresh/intraday_events/registry_coverage/auction_snapshot_today/minutes_coverage/news_source_stale/deliver_webhook_backlog/feature_finalize；status=ok\|warn\|fail） |
 | GET | `/v1/meta/lineage` | `read:meta` | 数据血缘（关键表来源/采集方式/更新频率） |
 | GET | `/v1/meta/cache-stats` | `read:meta` | 缓存运行状态（命中、字节、淘汰、错误） |
 | GET | `/v1/meta/stock-map` | `read:meta` | 全市场股票基础映射紧凑快照（security_code/symbol/name/board/area/industry/market/is_st/is_list_date；适合代码与名称映射刷新） |
 | GET | `/v1/meta/calendar` | `read:meta` | 交易日历覆盖范围元信息（range_start/range_end/count/open_days/today/covers_next_year；与 /v1/calendar 事件日历不同） |
 | GET | `/v1/me/usage` | `any` | 我的配额与今日用量（含重查询额度、有效工具清单、最近 5 条本人反馈 recent_feedback） |
 | POST | `/v1/feedback` | `any` | 提交问题反馈/数据纠错/文档建议/功能需求（带 request_id/tool/category/message；勿含密钥） |
-| GET | `/v1/feedback/{fid}` | `any` | 查询本人反馈处理进度（仅当前 Key/账号提交；返回 status=open|triaged|resolved|wontfix、admin_note、resolved_at、消息摘要等） |
+| GET | `/v1/feedback/{fid}` | `any` | 查询本人反馈处理进度（仅当前 Key/账号提交；返回 status=open\|triaged\|resolved\|wontfix、admin_note、resolved_at、消息摘要等） |
 | GET | `/v1/me/feedback` | `any` | 我的反馈列表（当前 Key/账号，可按 status 过滤，limit≤100/offset 分页） |
 | GET | `/v1/status` | `public` | 平台公开状态 |
 | GET | `/v1/register/policy` | `public` | 免费政策、新用户 30 天 Pro 体验额度与短信注册状态（含 consent_version，用于注册请求的 policy_version） |
 | POST | `/v1/register/send-code` | `public` | 发送注册短信验证码（公开；body 需 phone、agree=true、policy_version=consent_version；同号 60 秒 1 次、每日 5 次） |
 | POST | `/v1/register/verify` | `public` | 验证手机号并自动生成只读 API Key（公开；body 需 phone、code、password、agree=true、policy_version；响应 key.key 为完整 Key，仅返回一次） |
+| GET | `/v1/demo/{quote,daily,minutes,market,intraday,micro,review}` | `public` | 匿名体验接口（免登录；每 IP 12 次/分钟、200 次/日；结果截断；按现状提供）；例：/v1/demo/quote?symbol=600519、/v1/demo/review?date=20261222、/v1/demo/micro?symbols=600519,000001 |
 | GET | `/v1/limit` | `read:market` | 涨跌停复盘：涨停/炸板/跌停、连板梯队与分层、涨停原因；compact=true 仅核心列，parts 只取指定块，fields 投影行字段（如 security_code,name,limit_times,first_time,open_times,reason）；offset 作用于各块 |
 | GET | `/v1/lhb` | `read:market` | 龙虎榜：个股榜 + 机构/营业部明细 + 席位净买聚合 |
 | GET | `/v1/auction` | `read:market` | 盘前集合竞价（market.auction_daily，按成交额排序） |
@@ -63,7 +64,7 @@
 | GET | `/v1/openwin` | `read:l1` | 开盘窗口涨跌家数/绿盘比例（09:45 后） |
 | GET | `/v1/mkt-amt` | `read:l1` | 全市场分时累计成交额（亿元） |
 | GET | `/v1/sector-amt` | `read:l1` | 行业分时累计成交额（行业分类2021 L1，元；按 hhmm 序列，支持 date/level=L1）；返回 cumulative_through 语义（09:30 点含 09:25 竞价+首分钟）、available_range、incomplete_dates（历史缺分钟日期）与 missing_minutes；当前历史仅自 L1 聚合上线日（见 available_range/freshness.sector_amt） |
-| GET | `/v1/minutes` | `read:l1` | 历史分钟线（归档文件，每日收盘后自动追加；freq=1min|5min，date 可选，limit≤2000 默认 100；支持个股与特色指数 881/883/884/885/886，如 883957/883957.CI；time_label=bar_end（与 /v1/bars 的 bar_start 差一个周期）；返回 total/has_more/truncated_note；支持 ETag/304） |
+| GET | `/v1/minutes` | `read:l1` | 历史分钟线（归档文件，每日收盘后自动追加；freq=1min\|5min，date 可选，limit≤2000 默认 100；支持个股与特色指数 881/883/884/885/886，如 883957/883957.CI；time_label=bar_end（与 /v1/bars 的 bar_start 差一个周期）；返回 total/has_more/truncated_note；支持 ETag/304） |
 | GET | `/v1/minutes/status` | `read:l1` | 分钟线历史覆盖情况（文件数/大小/日期范围索引） |
 | GET | `/v1/dataset/index` | `read:market` | 可下载的 daily/eod 数据集日期索引（最新 N 个交易日） |
 | GET | `/v1/dataset/daily` | `read:market` | 每日数据快照 zip（可选 tables= 按需取 daily/valuation_daily/valuation_daily/adjust_factors/limit_daily_stats/limit_ladder/price_limits/price_limits/index_quotes_daily/moneyflow_main/theme_member_latest；盘前可用 tables=price_limits,valuation_daily 只取涨跌停价与估值；CSV 代码列统一为 security_code，文件名用公开表名；支持 ETag/304） |
@@ -88,9 +89,9 @@
 | GET | `/v1/features/theme` | `read:market` | 题材/行业联动统计 |
 | GET | `/v1/features/sentiment` | `read:l1` | 情绪日序列与最新盘中近似值 |
 | GET | `/v1/features/events` | `read:l1` | 盘中特征事件时间线（长期保留；after_id 游标） |
-| GET | `/v1/packs/micro` | `read:market+read:l1` | 场景包·当日微观：大盘/881 行业/885-886 题材/个股涨速/轮动快照/自选(symbols)/事件/成交额曲线；top<=10、event_limit<=100、board_type=all|industry|theme、symbols=600519,000001、brief=true 紧凑视图（top≤3/events≤10/自选≤5/曲线裁剪，约 6-7KB，适配 8KB 工具返回）；统一信封含 basis/warnings/micro_quality/snapshot_id |
-| GET | `/v1/micro/stock/{code}` | `read:market+read:l1` | 个股当日微观：最新价/涨跌幅/振幅/回撤/VWAP 偏离、1m/5m 涨速、盘中量能脉冲、一档盘口不平衡、封板状态、竞价、事件与分钟 bar（detail=brief|full） |
-| GET | `/v1/micro/board/{board}` | `read:market+read:l1` | 行业/题材当日微观：881 开头行业、885/886 开头题材；返回板块等权涨幅/涨速/涨停家数/成交额与成分股榜（sort=pct|speed_1m|speed_5m|amount|sealed_up） |
+| GET | `/v1/packs/micro` | `read:market+read:l1` | 场景包·当日微观：大盘/881 行业/885-886 题材/个股涨速/轮动快照/自选(symbols)/事件/成交额曲线；top<=10、event_limit<=100、board_type=all\|industry\|theme、symbols=600519,000001、brief=true 紧凑视图（top≤3/events≤10/自选≤5/曲线裁剪，约 6-7KB，适配 8KB 工具返回）；统一信封含 basis/warnings/micro_quality/snapshot_id |
+| GET | `/v1/micro/stock/{code}` | `read:market+read:l1` | 个股当日微观：最新价/涨跌幅/振幅/回撤/VWAP 偏离、1m/5m 涨速、盘中量能脉冲、一档盘口不平衡、封板状态、竞价、事件与分钟 bar（detail=brief\|full） |
+| GET | `/v1/micro/board/{board}` | `read:market+read:l1` | 行业/题材当日微观：881 开头行业、885/886 开头题材；返回板块等权涨幅/涨速/涨停家数/成交额与成分股榜（sort=pct\|speed_1m\|speed_5m\|amount\|sealed_up） |
 | GET | `/v1/packs/intraday` | `read:market+read:l1` | 【场景包】盘中实时特征摘要（情绪+涨停池+事件+题材） |
 | GET | `/v1/plans` | `public` | 套餐与配额目录（Free/Pro/Team/Institution） |
 | POST | `/v1/upgrade-leads` | `public` | 提交升级/试用线索（蜜罐+按 IP 限流；不采集密钥） |
@@ -146,7 +147,7 @@
 | `get_theme_radar` | `read:market` | 【场景包】题材雷达（默认 compact=true；支持 sections） |
 | `get_sector_pack` | `read:market+read:l1` | 【场景包】行业/概念强度（默认 compact=true；支持 sections） |
 | `get_event_pack` | `read:market` | 【场景包】公告/研报/预告事件流 |
-| `get_lhb_seat` | `read:market` | 龙虎榜席位画像（【场景包】默认 compact=true；支持 sections） |
+| `get_lhb_seat` | `read:market` | 龙虎榜席位画像（默认 compact=true；支持 sections） |
 | `get_portfolio_brief` | `read:market+read:l1+read:news` | 【场景包】组合持仓批量（codes≤20 需分批；默认 compact=true，每页最多 min(10, limit) 只并返回 next_offset/next_codes；支持 sections/offset/max_news/max_announcements/max_events/omit_snippet/news_min_importance/news_title_only） |
 | `get_intraday_daily` | `read:l1` | 当日/盘中 OHLCV 标准聚合（open=09:30 首根连续竞价 1min bar；codes≤200；limit≤500，limit>200 重查询） |
 | `get_intraday_events` | `read:l1` | 盘中事件历史（封板/开板/回封/急拉；默认 limit=20，带 has_more） |

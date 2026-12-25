@@ -15,5 +15,14 @@
 | `method_not_allowed` | 405 | 路径不支持该 HTTP 方法 | 数据查询端点均为 GET；POST 仅用于 /v1/stream/ticket、/v1/feedback、/v1/register/* 等少量入口与 /mcp |
 | `unsupported_media_type` | 415 | POST /v1/stream/ticket 或 POST /mcp 携带的 Content-Type 非 application/json（缺省 Content-Type 时按 application/json 处理） | 发送 header Content-Type: application/json |
 | `payload_too_large` | 413 | 请求体超过 2MB 上限（统一返回错误信封） | 减小 JSON body；/mcp 超过 2MB 返回 JSON-RPC 413 |
-| `query_timeout` | 504 | query_market 查询超过 5s statement_timeout | 缩小 date/code 范围、降低 limit，或改用 /v1/day|/v1/quote|/v1/limit 等专用端点 |
+| `query_timeout` | 504 | query_market 查询超过 5s statement_timeout | 缩小 date/code 范围、降低 limit，或改用 /v1/day\|/v1/quote\|/v1/limit 等专用端点 |
 | `internal_error` | 500 | 平台内部异常（会带 request_id） | 稍后重试并保留 request_id 反馈给管理员；先查 /v1/status |
+| `consent_required` | 400 | 注册/验证未同意协议或 policy_version 不匹配 | 先 GET /v1/register/policy 取 consent_version，再传 agree=true 与 policy_version=consent_version |
+| `password_invalid/password_weak` | 400 | 注册密码格式/长度/强度不符合要求 | 设置 8–64 位且同时包含字母和数字的密码，且不要与手机号相同 |
+| `code_invalid/code_expired` | 400 | 短信验证码错误、不存在、已使用或已过期（5 分钟有效） | 重新 POST /v1/register/send-code 获取新验证码（同号 60 秒 1 次） |
+| `account_exists` | 409 | 该手机号已注册（直接验证会轮换旧 Key，不重建账号） | 继续提交验证码即可登录并轮换旧 Key；或到 /me 使用密码登录 |
+| `sms_cooldown` | 429 | 验证码发送过于频繁或达到手机号/IP/全局日上限 | 读取 Retry-After 后再试；同号 60 秒 1 次、每日 5 次，同 IP 每日 20 次 |
+| `sms_not_configured` | 503 | 短信服务未配置或暂不可用 | 改用邮件联系 709041365@qq.com 或稍后重试 |
+| `feature_locked` | 403 | 当前套餐未包含该能力（SSE/完整特征/批量导出/快照回放等） | 查看 /v1/register/policy 与 /pricing 了解 Pro/Team 能力 |
+| `too_many_streams` | 429 | SSE 并发连接数超过当前套餐上限 | 关闭空闲连接后重试；Free 不含 SSE，Pro 2 / Team 10 / 机构 30 |
+| `too_many_full_streams` | 429 | 全市场 /v1/stream/full 每账号全局并发超过 2 条 | 关闭多余 full 连接，改用 /v1/stream/events 或 /v1/stream/market 聚合流 |
