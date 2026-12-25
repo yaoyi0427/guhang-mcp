@@ -1,7 +1,7 @@
 {
   "identifier": "yaoyi0427-guhang-mcp",
   "name": "Guhang A-Share Market Data MCP",
-  "version": "0.9.20",
+  "version": "0.9.21",
   "description": "A-share intraday realtime feature layer MCP with 55 read-only tools: seal lifecycle, order pressure, sentiment, theme linkage, quotes, limit-up, sectors, news and fundamentals.",
   "author": "yaoyi0427",
   "authorUrl": "https://github.com/yaoyi0427",
@@ -1023,7 +1023,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "每日涨跌停复盘：涨停/炸板/跌停列表、连板梯队与分层、涨停原因标签；MCP 默认 limit=5、compact=true、parts=ups,broken,downs 以适配 8KB 预算（summary 仍为全量计数），offset 分页；需要梯队/原因时传 parts=ladder,reasons，需要更大涨停池传 parts=ups&limit=30；fields=security_code,name,limit_times,first_time,open_times,reason 可投影指定字段；limit>100 消耗重查询额度。",
+      "description": "每日涨跌停复盘：涨停/炸板/跌停列表、连板梯队与分层、涨停原因标签；MCP 默认 limit=5、compact=true、parts=ups,broken,downs 以适配 8KB 预算（summary 仍为全量计数），offset 分页；需要梯队/原因时传 parts=ladder,reasons，需要更大涨停池传 parts=ups&limit=15（配合 fields）；fields=security_code,name,limit_times,first_time,open_times,reason 可投影指定字段；limit>100 消耗重查询额度。",
       "inputSchema": {
         "properties": {
           "date": {
