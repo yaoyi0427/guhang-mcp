@@ -1,7 +1,7 @@
 {
   "name": "guhang-sdk",
-  "version": "0.9.0",
-  "description": "股航123（guhang）A股行情数据公开入口 SDK：REST + SSE（零依赖 ESM）",
+  "version": "0.9.20",
+  "description": "A股行情数据平台（guhang）JS/TS SDK：REST + SSE 实时订阅（零依赖 ESM）",
   "type": "module",
   "main": "./guhang.mjs",
   "types": "./guhang.d.ts",
@@ -23,5 +23,5 @@
   "scripts": {
     "selfcheck": "node selfcheck.mjs"
   },
-  "license": "MIT"
+  "license": "UNLICENSED"
 }

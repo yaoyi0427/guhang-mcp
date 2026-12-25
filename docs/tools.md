@@ -29,12 +29,12 @@
 - **`get_limit_stats`**（read:market）：涨跌停/炸板/跌停/连板梯队/涨停原因（MCP 默认 compact=true、limit=5、parts=ups,broken,downs 适配 8KB；summary 为全量计数；parts=ups,broken,downs,ladder,reasons 可选块；fields 可投影 security_code,name,limit_times,first_time,open_times,reason 等）
 - **`get_lhb`**（read:market）：龙虎榜+机构营业部+席位聚合
 - **`get_auction`**（read:market）：盘前集合竞价数据
-- **`get_auction_snapshot`**（read:l1）：09:25 集合竞价首帧快照（l1 归档，回退 stk_auction）
+- **`get_auction_snapshot`**（read:l1）：09:25 集合竞价首帧快照（l1 归档，回退 auction_daily）
 - **`get_theme`**（read:market）：题材/板块涨幅与涨停行业
 - **`get_openwin`**（read:l1）：开盘窗口涨跌家数/绿盘比例
 - **`get_mkt_amt`**（read:l1）：全市场分时成交额
 - **`get_sector_amt`**（read:l1）：行业分时累计成交额（行业分类2021 L1，元）
-- **`get_minutes`**（read:l1）：历史 1min/5min 分钟线（默认 limit=100；支持个股与 881/883/884/885/886 特色指数，如 883957/883957.TI）
+- **`get_minutes`**（read:l1）：历史 1min/5min 分钟线（默认 limit=100；支持个股与 881/883/884/885/886 特色指数，如 883957/883957.CI）
 - **`get_data_quality`**（read:meta）：数据质量自检
 - **`get_lineage`**（read:meta）：数据血缘
 - **`get_daily_review`**（read:market+read:l1+read:news）：【场景包】每日复盘一次拿全

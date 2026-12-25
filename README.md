@@ -90,7 +90,7 @@
 - [`docs/tools.md`](docs/tools.md)：55 个只读工具概览
 - [`docs/free-key.md`](docs/free-key.md)：免费 Key 获取与额度
 - [`server.json`](server.json)：官方 MCP Registry 元数据
-- `guhang-skill-0.9.19.zip`：Agent Skill 发布包
+- `guhang-skill-0.9.20.zip`：Agent Skill 发布包
 
 ## 边界与限制
 
