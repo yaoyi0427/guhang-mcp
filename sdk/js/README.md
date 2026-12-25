@@ -60,7 +60,7 @@ for await (const ev of c.streamQuotes("600519,000001", {
 }
 
 // 高频断线重连可用会话票（stream 自动签发一次 600s 会话票；首连接已计费，后续无回放的
-// 新连接按次计重查询，命中服务端回放缓存的 Last-Event-ID 重连免扣且不占票次数，每 key 每 60 秒最多 3 次）
+// 新连接按次计重查询，命中服务端回放缓存的 Last-Event-ID 重连免扣且不占票次数，每账号每 60 秒最多 3 次）
 for await (const ev of c.stream("/v1/stream/quotes", { symbols: "600519" }, {
   ticketMode: "session", // 或 reuseTicket: true；默认每次连接签发 60s 一次性票并在换票时计费
   retries: 3,
