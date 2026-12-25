@@ -1,4 +1,4 @@
-# guhang Agent Skill (0.9.34)
+# guhang Agent Skill (0.9.35)
 
 Install with `guhang skill install --dir ~/.agents/skills/guhang --server https://guhang123.com --token $GUHANG_TOKEN`.
 Self-check: `python scripts/guhang_skill.py check`.
