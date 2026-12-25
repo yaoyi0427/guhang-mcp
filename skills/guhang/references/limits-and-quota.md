@@ -6,7 +6,7 @@
 - 4xx、304、权限失败、工具错误不计费（会退还预留）；成功请求才扣减；SSE ticket 计一次。
 
 ## 重查询独立限流（heavy tier）
-- 场景包 `/v1/packs/*`、`/v1/minutes`、`/v1/sector-amt`、`/v1/dataset/daily|eod|limit-daily-stats`、`/v1/meta/quality`、`/v1/features/live|board`、`/v1/lhb/seat`、`/v1/micro/stock?detail=full`、`/v1/micro/board?limit>100`、SSE ticket/直连 SSE，以及大 limit/大时间窗查询（`search limit>20`、`feature_events>100`、`query_market>100`、`quote symbols>20`、`news>100` 或 `hours>168`、`bars>240`、`day>200`、`limit/rank/hot/theme>100`、`intraday/daily>200`、`lhb limit/inst_limit>100`、`auction>300`、`auction/snapshot>500`、`events>200`、`calendar>200` 或 `days>30`，或 `offset>=1000`）同时消耗普通配额与批量查询额度；Free 的 events 先截断到 20 再判断；
+- 场景包 `/v1/packs/*`、`/v1/minutes`、`/v1/sector-amt`、`/v1/dataset/daily|eod|limit-daily-stats`、`/v1/meta/quality`、`/v1/features/live|board`、`/v1/lhb/seat`、`/v1/lhb?inst_offset>=1000`、`/v1/query/market` 游标深度>=1000、`/v1/micro/stock?detail=full`、`/v1/micro/board?limit>100`、SSE ticket/直连 SSE，以及大 limit/大时间窗查询（`search limit>20`、`feature_events>100`、`query_market>100`、`quote symbols>20`、`news>100` 或 `hours>168`、`bars>240`、`day>200`、`limit/rank/hot/theme>100`、`intraday/daily>200`、`lhb limit/inst_limit>100`、`auction>300`、`auction/snapshot>500`、`events>200`、`calendar>200` 或 `days>30`，或 `offset>=1000`）同时消耗普通配额与批量查询额度；Free 的 events 先截断到 20 再判断；
 - 响应头 `X-Heavy-RateLimit-*`；超限返回 429 `heavy_rate_limited` + `Retry-After`；
 - 当前额度/剩余/有效工具/可用端点：`GET https://guhang123.com/v1/me/usage`（MCP `get_my_usage`），返回 `limits`、`quota`、`heavy_quota`、`entitlements`（`allowed_tools`/`blocked_tools`/`allowed_endpoints`）。
 
@@ -20,4 +20,4 @@
 ## 连接自检与升级
 - `GET https://guhang123.com/v1/meta/selfcheck`（MCP `get_selfcheck`）：数据库、语义层、definitions、最新 day_state、权限与有效工具、版本、升级链接；
 - Skill 安装：下载 Skill zip 解压到 `~/.agents/skills`（会得到 `guhang/` 目录），进入该目录运行 `python scripts/guhang_skill.py check`；
-- Skill 下载：`https://guhang123.com/downloads/guhang-skill-0.9.40.zip`；变更日志：`https://guhang123.com/CHANGELOG.md`。
+- Skill 下载：`https://guhang123.com/downloads/guhang-skill-0.9.41.zip`；变更日志：`https://guhang123.com/CHANGELOG.md`。

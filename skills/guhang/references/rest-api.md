@@ -32,13 +32,13 @@
 | GET | `/v1/f10/{code}` | `read:f10` | A股 F10 文本（profile/company/finance/operate，max_chars≤20000） |
 | GET | `/v1/task-routes` | `public` | 任务路由表：按需求选场景包/工具/端点（goal 关键词过滤；无状态公开） |
 | GET | `/v1/meta/version` | `public` | 版本与更新感知：当前 version、min_skill_version、changelog_url、skill_url 与最新变更条目（结构化） |
-| GET | `/v1/meta/catalog` | `read:market|l1|news` | 表清单（含中文名/说明；schema=market\|l1\|news） |
+| GET | `/v1/meta/catalog` | `read:market\|l1\|news` | 表清单（含中文名/说明；schema=market\|l1\|news） |
 | GET | `/v1/meta/search` | `any` | 元数据搜索（先搜后查）：跨表/字段/口径返回候选，再 describe_table/query_market |
-| GET | `/v1/search` | `read:news|read:market|read:f10` | 内容混合检索（新闻/公告/研报/F10/公共新闻）：关键词+向量RRF，支持 sources/date_from/date_to/code 过滤；向量不可用自动降级 lexical |
+| GET | `/v1/search` | `read:news\|read:market\|read:f10` | 内容混合检索（新闻/公告/研报/F10/公共新闻）：关键词+向量RRF，支持 sources/date_from/date_to/code 过滤；向量不可用自动降级 lexical |
 | GET | `/v1/content/announcement` | `read:market` | 公告 PDF 抽取全文（url 或 doc_id；status=ok\|empty\|failed；未抓取 404+hint；支持 max_chars/offset 分页，返回 truncated/next_offset/returned_chars/total_chars） |
 | GET | `/v1/content/research` | `read:market` | 研报 PDF 抽取全文（url 或 doc_id；status=ok\|empty\|failed；未抓取 404+hint；支持 max_chars/offset 分页，返回 truncated/next_offset/returned_chars/total_chars） |
 | GET | `/v1/meta/selfcheck` | `any` | 连接自检：服务/数据库/语义层/权限/有效工具/重查询额度/版本与升级链接 |
-| GET | `/v1/meta/table/{name}` | `read:market|l1|news` | 表结构 + 语义口径 + 3 行样例（agent 必先调用） |
+| GET | `/v1/meta/table/{name}` | `read:market\|l1\|news` | 表结构 + 语义口径 + 3 行样例（agent 必先调用） |
 | GET | `/v1/meta/definitions` | `read:*` | 平台口径定义（代码/日期/单位/复权/涨跌停/采样边界等） |
 | GET | `/v1/meta/freshness` | `read:meta` | 数据新鲜度总览（L1/同步/新闻/F10/各表最新日期 + post_close_sla 盘后 SLA：各数据集 ready/pending/late、expected_trade_date、ready_at、latest_date、coverage + history_backfill：daily/adjust_factors 历史回补阶段 P1 近3年/P2 近4年/P3 近5年、当前 earliest、计划盘后窗口与状态） |
 | GET | `/v1/meta/sync` | `read:meta` | 数据同步状态 |
@@ -69,7 +69,7 @@
 | GET | `/v1/dataset/index` | `read:market` | 可下载的 daily/eod 数据集日期索引（最新 N 个交易日） |
 | GET | `/v1/dataset/daily` | `read:market` | 每日数据快照 zip（可选 tables= 按需取 daily/valuation_daily/valuation_daily/adjust_factors/limit_daily_stats/limit_ladder/price_limits/price_limits/index_quotes_daily/moneyflow_main/theme_member_latest；盘前可用 tables=price_limits,valuation_daily 只取涨跌停价与估值；CSV 代码列统一为 security_code，文件名用公开表名；支持 ETag/304） |
 | GET | `/v1/dataset/limit-daily-stats` | `read:market` | 涨跌停统计（limit_daily_stats）多日批量下载 zip：按 start_date/end_date 或 days<=365（默认最近 60 个有数据交易日，可一次约一年）；内含合并 CSV+README（代码列 security_code），支持 ETag/304；当日数据建议在 /v1/meta/freshness.post_close_sla 标注 SLA 后下载 |
-| POST | `/v1/stream/ticket` | `read:l1|read:news` | SSE ticket（默认 60s 一次性，绑定 path+query；body {path,query}；可选 mode=session 或 reuse=true 签发 600s 可复用会话票，单票最多使用 10 次；签发扣一次重查询用于首连接，后续新连接按次计重查询，仅命中服务端回放缓存（最近 24 条/10 分钟）的 Last-Event-ID 断线重连免扣，每账号每 60 秒最多 3 次免费重连） |
+| POST | `/v1/stream/ticket` | `read:l1\|read:news` | SSE ticket（默认 60s 一次性，绑定 path+query；body {path,query}；可选 mode=session 或 reuse=true 签发 600s 可复用会话票，单票最多使用 10 次；签发扣一次重查询用于首连接，后续新连接按次计重查询，仅命中服务端回放缓存（最近 24 条/10 分钟）的 Last-Event-ID 断线重连免扣，每账号每 60 秒最多 3 次免费重连） |
 | GET | `/v1/stream/quotes` | `read:l1` | SSE 实时行情（≤200 代码；snapshot→tick 增量；?ticket= 或 Bearer） |
 | GET | `/v1/stream/full` | `read:l1` | SSE 全市场 3s 快照帧（单连接 ~5500 只，紧凑列数组；替代 3s 全市场轮询；支持 fields=列投影与 change_amount，SSE 不支持 gzip） |
 | GET | `/v1/stream/market` | `read:l1` | SSE 市场概览（每 5 秒/帧变化推送） |
