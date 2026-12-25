@@ -1,6 +1,6 @@
 # 股航123（guhang）A股盘中实时特征信息层 MCP
 
-> A 股盘中实时特征信息层：Streamable HTTP，50 个只读工具、8 个即用场景包、20 个实时特征、5 个 Prompts。
+> A 股盘中实时特征信息层：Streamable HTTP，55 个只读工具、10 个即用场景包、20 个实时特征、5 个 Prompts。
 > 官网：https://guhang123.com · 接入指南：https://guhang123.com/mcp-guide · 指南中心：https://guhang123.com/guides
 
 **只读数据服务**：不提供证券投资咨询、预测、评级、荐股、代客理财或交易下单；所有示例仅作数据展示，不构成投资建议。
@@ -9,7 +9,7 @@
 
 - **远程 MCP 端点**：`https://guhang123.com/mcp`（Streamable HTTP）
 - **认证**：`Authorization: Bearer ghk_...`（免费注册获取，只读 Key）
-- **能力**：盘中实时特征（封板生命周期/首封/开板/回封/封单额/封单占成交额/开板回撤/同行业首封序位/情绪/题材联动）、行情快照、1/5 分钟归档、每日行情/估值/复权、涨停/连板/龙虎榜/集合竞价、公告研报/新闻、F10、SSE 实时流、8 个场景包
+- **能力**：盘中实时特征（封板生命周期/首封/开板/回封/封单额/封单占成交额/开板回撤/同行业首封序位/情绪/题材联动）、行情快照、1/5 分钟归档、每日行情/估值/复权、涨停/连板/龙虎榜/集合竞价、公告研报/新闻、F10、SSE 实时流、10 个场景包
 - **Free 入门额度**：普通 10 次/分钟、60 次/日；重查询 3 次/分钟、15 次/日；含 8 个基础实时特征与近 3 个交易日摘要，无 SSE/导出（以 `/v1/register/policy` 与 `/pricing` 为准）
 - **免费 Key**：https://guhang123.com/me#register （中国大陆手机号 + 短信验证码 + 设置密码）
 - **免登录体验**：https://guhang123.com/try （结果截断、按 IP 限流）
@@ -57,7 +57,7 @@
 
 ### DeepSeek Harness（DSH）
 
-先进入「插件 → 已安装 → 实验性插件」，打开「连接器」开关（默认关闭）；再进入「连接器 → 添加 MCP 服务器」：传输选 `Streamable HTTP`（不是 `Streamable HTTP (API Key)`），名称 `guhang`，URL `https://guhang123.com/mcp`，Bearer 令牌直接填原始 `ghk_...` Key。保存后点小齿轮「测试连接」，应显示连接成功、共 50 个工具。详见 [DSH 接入教程](https://guhang123.com/guides/deepseek-harness-a-share-mcp)。
+先进入「插件 → 已安装 → 实验性插件」，打开「连接器」开关（默认关闭）；再进入「连接器 → 添加 MCP 服务器」：传输选 `Streamable HTTP`（不是 `Streamable HTTP (API Key)`），名称 `guhang`，URL `https://guhang123.com/mcp`，Bearer 令牌直接填原始 `ghk_...` Key。保存后点小齿轮「测试连接」，应显示连接成功、共 55 个工具。详见 [DSH 接入教程](https://guhang123.com/guides/deepseek-harness-a-share-mcp)。
 
 ### 其他客户端
 
@@ -87,10 +87,10 @@
 - [`sdk/js/`](sdk/js/)：零依赖 ESM JS/TS SDK（REST + SSE）
 - [`harness/`](harness/)：WorkBuddy / 豆包 / 千问办公 / DSH / Qoder 配置模板
 - [`examples/`](examples/)：各客户端接入示例
-- [`docs/tools.md`](docs/tools.md)：50 个只读工具概览
+- [`docs/tools.md`](docs/tools.md)：55 个只读工具概览
 - [`docs/free-key.md`](docs/free-key.md)：免费 Key 获取与额度
 - [`server.json`](server.json)：官方 MCP Registry 元数据
-- `guhang-skill-0.9.0.zip`：Agent Skill 发布包
+- `guhang-skill-0.9.19.zip`：Agent Skill 发布包
 
 ## 边界与限制
 

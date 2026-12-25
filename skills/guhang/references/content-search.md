@@ -1,4 +1,4 @@
-# 内容混合检索（新闻 / 公告 / 研报 / F10 / archive）
+# 内容混合检索（新闻 / 公告 / 研报 / F10 / 公共新闻）
 
 - REST：`GET https://guhang123.com/v1/search?q=...`；MCP：`search_content(q=..., ...)`。
 - 模式：`mode=hybrid`（默认，关键词精确匹配 + 512 维向量语义召回，RRF 融合）或 `mode=lexical`（仅关键词）。

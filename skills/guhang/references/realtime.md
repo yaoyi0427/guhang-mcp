@@ -1,6 +1,7 @@
 # 实时行情与 SSE
 
-- 少量代码实时快照：`GET https://guhang123.com/v1/quote?symbols=600519,000001.SZ`（≤50 个；>20 个进入重查询额度，含 rise_speed）。
+- 少量代码实时快照：`GET https://guhang123.com/v1/quote?symbols=600519,000001.SZ`（≤200 个；>20 个进入重查询额度，含 rise_speed、trade_date/is_stale/market_state/seal_amount；支持核心宽基与 883xxx 特色指数）。
+- 全球指数：`GET https://guhang123.com/v1/global/quote?symbols=DJI,IXIC,SPX,HSI,N225,KS11,XIN9`（7 个指数优先盘中实时，多源批量优先自动切换；15 秒内缓存复用 `cached=true`/`cache_age_s`，短暂异常时用 10 分钟内最近实时快照 `source=intraday_cached`、`real_time=true` 兜底，连续失败 5-60 秒退避，实时源均不可用且无缓存才回退 `index_global` 最近日线 `source=eod`/`real_time=false`，并返回 `live_cache` 元信息）。
 - 行业分时成交额：`GET https://guhang123.com/v1/sector-amt?date=YYYYMMDD&level=L1`（行业分类2021 一级行业累计成交额，元；重查询）。
 - 全市场：`POST https://guhang123.com/v1/stream/ticket` 换取 60 秒一次性 ticket（绑定 path+query），或直接用 Bearer 连接：
   - `/v1/stream/full`：全市场 3 秒快照帧 `event: frame`（单连接约 5500 只，紧凑列数组 `code,price,pre_close,pct,amount,bid1,bid1_v,ask1,ask1_v,open,high,low,vol,rise_speed,name,up_limit,down_limit`；每 key 并发≤2，第 3 条 429）；

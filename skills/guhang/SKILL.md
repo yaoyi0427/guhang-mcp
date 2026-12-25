@@ -1,14 +1,14 @@
 ---
 name: guhang
-description: "A股行情数据平台（guhang）Agent Skill：只读查询 A 股实时行情、L1 分钟 bar、涨停/跌停与连板梯队、集合竞价、题材板块、龙虎榜、新闻公告、研报/F10 内容混合检索、历史分钟线、复权/回测数据与数据质量。面向 Agent 提供场景包优先的 REST/MCP/SSE 入口、任务路由、元数据搜索、配额自查与连接自检；仅作只读数据查询，不构成投资建议、不提供荐股或交易服务。"
+description: "A股盘中实时特征信息层（guhang）Agent Skill：盘中封板生命周期（首封/开板/回封）、封单额/封成比、开板回撤、同题材首封序位、情绪与题材联动、实时行情/SSE、涨停/连板、集合竞价、龙虎榜、新闻公告/研报/F10 检索与历史数据。提供实时特征优先的 REST/MCP 入口、任务路由、配额自查与连接自检；仅作只读数据与事实查询，不构成投资建议。"
 metadata:
-  version: "0.9.0"
+  version: "0.9.19"
   homepage: "https://guhang123.com"
 ---
 
 # A股行情数据平台（guhang）
 
-只读 A 股行情/资讯/数据服务：REST `/v1/*` + MCP `/mcp`（Streamable HTTP）+ SSE `/v1/stream/*`。
+A股盘中实时特征信息层：REST `/v1/*` + MCP `/mcp`（Streamable HTTP）+ SSE `/v1/stream/*`。
 本技能只做调用引导与安全自查，不内置 API Key；请先在官网首页用手机号验证后自动获取密钥（免费），并仅保存在本技能用户目录的 `config/guhang.json`（已 gitignore）。
 
 ## 首次使用
@@ -28,7 +28,7 @@ metadata:
 
 ## 使用原则
 
-- **场景包优先**：每日复盘、连板梯队、个股一页纸、盘前简报、题材雷达、行业强度、事件流、席位画像先走 `/v1/packs/*`（MCP 同名工具）；需要明细再下钻 `describe_table`/`query_market`。
+- **实时特征优先**：用户问“现在盘中/封板/开板回封/封单/情绪/题材联动”先用 `GET /v1/features/live`（MCP `get_live_features`）、`/v1/features/board`（`get_limit_live`）、`/v1/packs/intraday`（`get_intraday_brief`）；收盘后复盘/个股/竞价/题材/事件流再走 `/v1/packs/*`。
 - **先搜后查**：`search_meta(q)` 找候选 → `describe_table` 看中文口径/单位/坑/样例 → `query_market`；口径定义看 `references/definitions.md`。
 - **数据不足如实说明**：场景包/列表响应带 `quality_ok`、`warnings`、`date_note`、`has_more`、`snapshot_id`；缺失数据为 null 并写入 warnings，不要编造。
 - **默认参数**：日期 `YYYYMMDD`（Asia/Shanghai）；代码支持 `600519` / `600519.SH` / `sh600519`；默认返回已截断，按 `has_more`/`offset`/`next_before_id`/`limit` 翻页。
@@ -43,7 +43,8 @@ metadata:
 |---|---|
 | 不知道用哪个工具/端点 | `references/task-routes.md`（任务→首选入口、备用工具、scope、边界） |
 | 场景包与统一信封 | `references/packs.md` |
-| 新闻/公告/研报/F10/archive 内容检索（关键词+向量混合） | `references/content-search.md` |
+| 盘中实时特征（封板生命周期/情绪/题材联动） | `references/realtime-features.md` |
+| 新闻/公告/研报/F10/公共新闻内容检索（关键词+向量混合） | `references/content-search.md` |
 | REST/MCP 认证、端点、工具清单 | `references/rest-api.md` |
 | 实时行情/SSE/重连 | `references/realtime.md` |
 | 标准配方与示例 | `references/recipes.md` |
@@ -58,13 +59,16 @@ export GUHANG_SERVER="https://guhang123.com"
 export GUHANG_TOKEN="ghk_... "
 python scripts/guhang_skill.py check
 
-# 每日复盘场景包（REST）
+# 盘中实时特征主入口（REST）
+curl -H "Authorization: Bearer $GUHANG_TOKEN" "$GUHANG_SERVER/v1/features/live"
+
+# 收盘后复盘场景包（REST）
 curl -H "Authorization: Bearer $GUHANG_TOKEN" "$GUHANG_SERVER/v1/packs/review"
 
 # 先搜表/字段，再 describe_table / query_market
 curl -H "Authorization: Bearer $GUHANG_TOKEN" "$GUHANG_SERVER/v1/meta/search?q=%E6%88%90%E4%BA%A4%E9%A2%9D"
 
-# 内容混合检索（新闻/公告/研报/F10/archive；向量不可用自动降级关键词）
+# 内容混合检索（新闻/公告/研报/F10/公共新闻；向量不可用自动降级关键词）
 curl -H "Authorization: Bearer $GUHANG_TOKEN" "$GUHANG_SERVER/v1/search?q=%E8%B4%B5%E5%B7%9E%E8%8C%85%E5%8F%B0%E5%88%86%E7%BA%A2"
 ```
 
