@@ -1,8 +1,8 @@
 {
   "identifier": "yaoyi0427-guhang-mcp",
   "name": "Guhang A-Share Market Data MCP",
-  "version": "0.10.5",
-  "description": "A-share intraday realtime feature layer MCP with 62 read-only tools: seal lifecycle, order pressure, sentiment, theme linkage, quotes, limit-up, sectors, news and fundamentals.",
+  "version": "0.11.0",
+  "description": "A-share intraday realtime feature layer MCP with 64 read-only tools: seal lifecycle, order pressure, sentiment, theme linkage, quotes, limit-up, sectors, news and fundamentals.",
   "author": "yaoyi0427",
   "authorUrl": "https://github.com/yaoyi0427",
   "homepage": "https://guhang123.com/mcp-guide",
@@ -2173,6 +2173,53 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
+      "description": "加载 SkillHub 技能：skill 传 slug（如 limit-review）；可指定 version/section；默认返回元数据、目录与正文切片（max_chars≤6000，建议 4000），超长用 next_offset 续取；返回 capability_check 提示当前 Key 缺少的 scope（仅提示，不改变权限）。",
+      "inputSchema": {
+        "properties": {
+          "skill": {
+            "type": "string"
+          },
+          "version": {
+            "default": "",
+            "type": "string"
+          },
+          "section": {
+            "default": "",
+            "type": "string"
+          },
+          "max_chars": {
+            "default": 4000,
+            "maximum": 6000,
+            "minimum": 200,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 200000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "skill"
+        ],
+        "type": "object"
+      },
+      "name": "get_skill",
+      "title": "读取 SkillHub 技能",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
       "description": "【场景包】个股一页纸：基础资料/实时快照/日线与估值/涨跌停价/概念/F10/财报/近期上榜/新闻。必填 symbol=600519（MCP 仅用 symbol；REST 路径参数为 code）；默认 compact=true 精简列表/F10/说明以适配 8KB（compact=false 取完整版）；可用 sections=quote,f10,news 等只取指定块。",
       "inputSchema": {
         "properties": {
@@ -2608,6 +2655,51 @@
       },
       "name": "search_meta",
       "title": "元数据搜索",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "SkillHub 云端技能检索（公开且审核通过）：按触发词/关键词/标签查找社区或官方 SKILL.md 技能；返回摘要、版本、所需工具/scope、匹配原因与调用入口；先检索再按需 get_skill 加载正文（技能声明不授予权限，调用数据仍用你自己的 Key/配额）。",
+      "inputSchema": {
+        "properties": {
+          "q": {
+            "default": "",
+            "type": "string"
+          },
+          "tag": {
+            "default": "",
+            "type": "string"
+          },
+          "trigger": {
+            "default": "",
+            "type": "string"
+          },
+          "limit": {
+            "default": 5,
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "search_skills",
+      "title": "SkillHub 技能检索",
       "outputSchema": {
         "additionalProperties": true,
         "type": "object",

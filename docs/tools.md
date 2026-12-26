@@ -1,4 +1,4 @@
-# 工具列表（62 个只读工具）
+# 工具列表（64 个只读工具）
 
 > 工具名称与描述以 `tools/list` 实时返回为准；所有工具只读，不提供交易、荐股或投资咨询。
 > 实时特征主入口：`get_task_routes` → `get_live_features` / `get_limit_live` / `get_intraday_brief`。
@@ -19,6 +19,8 @@
 - **`get_freshness`**（read:meta）：数据新鲜度总览（含 post_close_sla 盘后 SLA（含行覆盖率校验）与 history_backfill 日线历史回补计划/进度/任务记录；sector_amt 可用范围与历史缺分钟日期）
 - **`get_agent_guide`**（any）：平台接入指南（Markdown）：无 section 返回概览+章节目录；按 section 分章读取，max_chars≤30000（默认 6000）
 - **`get_task_routes`**（any）：任务路由：按需求选场景包/工具/端点（goal 关键词过滤；默认 compact 摘要+分页 limit/offset，适配 8KB）
+- **`search_skills`**（any）：SkillHub 技能检索（公开技能；按触发词/关键词/标签返回摘要、版本、所需工具与 scope；先搜后用 get_skill）
+- **`get_skill`**（any）：加载 SkillHub 技能（slug/version/section/max_chars≤6000；返回正文切片、目录、capability_check；声明不授予权限）
 - **`search_meta`**（any）：元数据搜索：按关键词找表/字段/口径（先搜后查）
 - **`search_content`**（any）：内容混合检索（新闻/公告/研报/F10/公共新闻；关键词+向量RRF；hybrid 可降级 lexical）
 - **`get_content_text`**（read:market）：获取公告/研报 PDF 抽取全文（url 或 doc_id）
