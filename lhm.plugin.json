@@ -1,8 +1,8 @@
 {
   "identifier": "yaoyi0427-guhang-mcp",
   "name": "Guhang A-Share Market Data MCP",
-  "version": "0.10.4",
-  "description": "A-share intraday realtime feature layer MCP with 55 read-only tools: seal lifecycle, order pressure, sentiment, theme linkage, quotes, limit-up, sectors, news and fundamentals.",
+  "version": "0.10.5",
+  "description": "A-share intraday realtime feature layer MCP with 62 read-only tools: seal lifecycle, order pressure, sentiment, theme linkage, quotes, limit-up, sectors, news and fundamentals.",
   "author": "yaoyi0427",
   "authorUrl": "https://github.com/yaoyi0427",
   "homepage": "https://guhang123.com/mcp-guide",
@@ -76,6 +76,65 @@
       },
       "name": "describe_table",
       "title": "查看表结构",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "龙虎榜活跃席位聚合榜：近 days 日按 exalter 统计上榜行数/股票日数/活跃天数/净买额（元与亿元）与偏好个股/原因；sort=times|stock_days|net_buy|stocks|active_days，可传 start_date/end_date、min_times、limit<=200。",
+      "inputSchema": {
+        "properties": {
+          "days": {
+            "default": 20,
+            "maximum": 250,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "start_date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "type": "string"
+          },
+          "end_date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "type": "string"
+          },
+          "sort": {
+            "default": "times",
+            "type": "string"
+          },
+          "limit": {
+            "default": 10,
+            "maximum": 200,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 50000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "min_times": {
+            "default": 1,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "get_active_lhb_seats",
+      "title": "龙虎榜活跃席位榜",
       "outputSchema": {
         "additionalProperties": true,
         "type": "object",
@@ -253,6 +312,57 @@
       },
       "name": "get_bars",
       "title": "L1 分钟 bar",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "全市场宽度日序列（market.breadth_daily）：涨跌家数/涨跌停/封板率/站上MA5/10/20/60比例/最高板/连板分布；date 单日或 start_date/end_date 区间（按日期倒序，limit<=2000）。",
+      "inputSchema": {
+        "properties": {
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "type": "string"
+          },
+          "start_date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "type": "string"
+          },
+          "end_date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "maximum": 2000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 50000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "get_breadth",
+      "title": "全市场宽度日序列",
       "outputSchema": {
         "additionalProperties": true,
         "type": "object",
@@ -677,6 +787,39 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
+      "description": "结构化财报：按报告期合并营收/净利/经营现金流/总资产/总负债/ROE/毛利率/负债率/同比，附 ann_date（回测防未来函数按 ann_date 过滤）；periods<=20（默认 6）。",
+      "inputSchema": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "periods": {
+            "default": 6,
+            "maximum": 20,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "name": "get_financials",
+      "title": "结构化财报",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
       "description": "数据新鲜度总览：L1 心跳/最新快照、同步汇总、新闻/F10/日历、库大小、以及 post_close_sla 盘后各数据集 SLA 与 ready/pending/late 状态、ready_at/latest_date/coverage。",
       "inputSchema": {
         "properties": {},
@@ -930,6 +1073,57 @@
       },
       "name": "get_lhb_seat",
       "title": "龙虎榜席位画像",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "分钟级封板快照：当日涨停/炸板/跌停/触板股每分钟 price/bid1_price/bid1_v/ask1_price/ask1_v/seal_amount/limit_status/first_time/open_times。date+code 查单股分钟序列（推荐），code 省略可查当日池（建议 limit<=500 并用 offset 翻页）；自 2026-12-26 起归档。",
+      "inputSchema": {
+        "properties": {
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "type": "string"
+          },
+          "code": {
+            "default": "",
+            "type": "string"
+          },
+          "start_time": {
+            "default": "",
+            "type": "string"
+          },
+          "end_time": {
+            "default": "",
+            "type": "string"
+          },
+          "limit": {
+            "default": 200,
+            "maximum": 5000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 50000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "get_limit_intraday",
+      "title": "分钟级封板快照",
       "outputSchema": {
         "additionalProperties": true,
         "type": "object",
@@ -1386,6 +1580,69 @@
       },
       "name": "get_mkt_amt",
       "title": "全市场分时成交额",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "板块资金流历史（行业/概念/地域）：date 或 start_date/end_date 区间批量，含超大/大/中/小单净额；board_type=industry|concept|region；code 支持公开板块代码或 885/886 指数代码同名映射；单板块长区间建议 limit<=2000 分页。",
+      "inputSchema": {
+        "properties": {
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "type": "string"
+          },
+          "start_date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "type": "string"
+          },
+          "end_date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "type": "string"
+          },
+          "board_type": {
+            "default": "",
+            "type": "string"
+          },
+          "code": {
+            "default": "",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "type": "string"
+          },
+          "limit": {
+            "default": 200,
+            "maximum": 2000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 50000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "get_moneyflow_boards",
+      "title": "板块资金流历史",
       "outputSchema": {
         "additionalProperties": true,
         "type": "object",
@@ -1883,6 +2140,39 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
+      "description": "股东结构：股东户数历史（含环比）+最新十大流通股东/十大股东+机构持股比例近似；periods<=20（默认 6）。",
+      "inputSchema": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "periods": {
+            "default": 6,
+            "maximum": 20,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "name": "get_shareholders",
+      "title": "股东结构",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
       "description": "【场景包】个股一页纸：基础资料/实时快照/日线与估值/涨跌停价/概念/F10/财报/近期上榜/新闻。必填 symbol=600519（MCP 仅用 symbol；REST 路径参数为 code）；默认 compact=true 精简列表/F10/说明以适配 8KB（compact=false 取完整版）；可用 sections=quote,f10,news 等只取指定块。",
       "inputSchema": {
         "properties": {
@@ -2011,6 +2301,61 @@
       },
       "name": "get_theme",
       "title": "题材与行业指数",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "题材/概念历史成分（按日快照）：board_code（885800/885800.CI/885800.CI）或 security_code 查成分；board_type=industry|theme|other；a_share_only 默认 true；当前历史自 2026-07-23 起逐日累积。",
+      "inputSchema": {
+        "properties": {
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "type": "string"
+          },
+          "board_code": {
+            "default": "",
+            "type": "string"
+          },
+          "board_type": {
+            "default": "",
+            "type": "string"
+          },
+          "security_code": {
+            "default": "",
+            "type": "string"
+          },
+          "a_share_only": {
+            "default": true,
+            "type": "boolean"
+          },
+          "limit": {
+            "default": 200,
+            "maximum": 2000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 50000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "get_theme_members",
+      "title": "题材历史成分",
       "outputSchema": {
         "additionalProperties": true,
         "type": "object",

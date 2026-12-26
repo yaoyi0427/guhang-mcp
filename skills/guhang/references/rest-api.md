@@ -57,10 +57,17 @@
 | POST | `/v1/register/verify` | `public` | 验证手机号并自动生成只读 API Key（公开；body 需 phone、code、password、agree=true、policy_version；响应 key.key 为完整 Key，仅返回一次） |
 | GET | `/v1/demo/{quote,daily,minutes,market,intraday,micro,review}` | `public` | 匿名体验接口（免登录；每 IP 12 次/分钟、200 次/日；结果截断；按现状提供）；例：/v1/demo/quote?symbol=600519、/v1/demo/review?date=20261222、/v1/demo/micro?symbols=600519,000001 |
 | GET | `/v1/limit` | `read:market` | 涨跌停复盘：涨停/炸板/跌停、连板梯队与分层、涨停原因；compact=true 仅核心列，parts 只取指定块，fields 投影行字段（如 security_code,name,limit_times,first_time,open_times,reason）；offset 作用于各块 |
+| GET | `/v1/limit/intraday` | `read:market` | 分钟级封板快照（l1.limit_snapshot_1m）：当日涨停/炸板/跌停/触板股每分钟 price/bid1_v/bid1_price/ask1_v/ask1_price/seal_amount/limit_status/first_time/open_times；支持 date+code+start_time/end_time 查询，limit<=5000（默认 1000）、offset 分页；自 2026-12-26 起逐日归档并保留≥60交易日 |
+| GET | `/v1/lhb/active-seats` | `read:market` | 龙虎榜活跃席位聚合榜：按 exalter 统计近 days 天上榜次数/涉及股票/活跃天数/净买额与偏好个股/原因；支持 start_date/end_date、sort=times\|stock_days\|net_buy\|stocks\|active_days、min_times、limit<=200，默认近 20 交易日 |
 | GET | `/v1/lhb` | `read:market` | 龙虎榜：个股榜 + 机构/营业部明细 + 席位净买聚合 |
 | GET | `/v1/auction` | `read:market` | 盘前集合竞价（market.auction_daily，按成交额排序） |
 | GET | `/v1/auction/snapshot` | `read:l1` | 09:25 集合竞价首帧快照（l1.auction_snapshot 永久归档，无则回退 market.auction_daily+warnings） |
 | GET | `/v1/theme` | `read:market` | 题材/板块涨幅前排 + 涨停家数最多的行业 |
+| GET | `/v1/theme/members` | `read:market` | 题材/概念历史成分（按日快照）：返回 trade_date/board_code/board_name/board_type/security_code/security_name；支持 date、board_code（885800/885800.CI/885800.CI）、board_type=industry\|theme\|other、security_code、a_share_only（默认 true）、limit<=2000；当前自 2026-07-23 起逐日累积（不可回溯更早） |
+| GET | `/v1/board-flow` | `read:market` | 板块资金流历史（行业+概念+地域）：net_amount 及超大/大/中/小单净额与占比分项，支持 date 或 start_date/end_date 区间批量、board_type、code（传 885/886 指数代码按同名板块映射）、name 模糊、limit<=2000；历史覆盖 2025-01-02 起约 481 交易日 |
+| GET | `/v1/breadth` | `read:market` | 全市场宽度日序列（market.breadth_daily）：up/down/flat、limit_up/broken/limit_down、seal_rate、above_ma5/10/20/60_pct、max_board_height、ladder_distribution；支持 date 或 start_date/end_date，limit<=2000；保留 3 年以上（当前自 2022-01 起） |
+| GET | `/v1/financials/{code}` | `read:market` | 结构化财报（按报告期合并）：营收/净利/经营现金流/总资产/总负债/ROE/毛利率/负债率/同比等；periods<=20（默认 8），按 end_date 倒序并附 ann_date（回测防未来函数请按 ann_date 过滤） |
+| GET | `/v1/shareholders/{code}` | `read:market` | 股东结构：股东户数历史（含环比）+最新十大流通股东/十大股东+机构持股比例近似（十大流通股东口径）+持有人类型分布；periods<=20（默认 8） |
 | GET | `/v1/openwin` | `read:l1` | 开盘窗口涨跌家数/绿盘比例（09:45 后） |
 | GET | `/v1/mkt-amt` | `read:l1` | 全市场分时累计成交额（亿元） |
 | GET | `/v1/sector-amt` | `read:l1` | 行业分时累计成交额（行业分类2021 L1，元；按 hhmm 序列，支持 date/level=L1）；返回 cumulative_through 语义（09:30 点含 09:25 竞价+首分钟）、available_range、incomplete_dates（历史缺分钟日期）与 missing_minutes；当前历史仅自 L1 聚合上线日（见 available_range/freshness.sector_amt） |
@@ -130,6 +137,13 @@
 | `get_definitions` | `any` | 平台口径定义列表 |
 | `submit_feedback` | `any` | 提交问题反馈/数据纠错/文档建议/功能需求（带 request_id/tool/category/message） |
 | `get_limit_stats` | `read:market` | 涨跌停/炸板/跌停/连板梯队/涨停原因（MCP 默认 compact=true、limit=5、parts=ups,broken,downs 适配 8KB；summary 为全量计数；parts=ups,broken,downs,ladder,reasons 可选块；fields 可投影 security_code,name,limit_times,first_time,open_times,reason 等） |
+| `get_limit_intraday` | `read:market` | 分钟级封板快照（涨停/炸板/跌停/触板：price/bid1_v/bid1_price/ask1_v/ask1_price/seal_amount/limit_status/first_time/open_times；date+code 查询） |
+| `get_theme_members` | `read:market` | 题材/概念历史成分（按日快照；board_code/board_type/security_code；当前自 2026-07-23 起累积） |
+| `get_moneyflow_boards` | `read:market` | 板块资金流历史（行业/概念/地域；超大/大/中/小单分项；date 或日期区间批量） |
+| `get_breadth` | `read:market` | 全市场宽度日序列（涨跌家数/涨跌停/封板率/MA5-60 占比/最高板/连板分布） |
+| `get_financials` | `read:market` | 结构化财报（营收/净利/经营现金流/负债/ROE/同比，按报告期合并） |
+| `get_shareholders` | `read:market` | 股东结构（股东户数/十大流通股东/十大股东/机构持股比例近似） |
+| `get_active_lhb_seats` | `read:market` | 龙虎榜活跃席位聚合榜（近 N 日上榜次数/净买/偏好个股） |
 | `get_lhb` | `read:market` | 龙虎榜+机构营业部+席位聚合 |
 | `get_auction` | `read:market` | 盘前集合竞价数据 |
 | `get_auction_snapshot` | `read:l1` | 09:25 集合竞价首帧快照（l1 归档，回退 auction_daily） |

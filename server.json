@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.guhang123/guhang",
   "title": "Guhang A-Share Market Data MCP",
-  "description": "A-share intraday feature layer MCP: 55 tools, 10 packs, seal lifecycle, sentiment, quotes, F10.",
-  "version": "0.10.4",
+  "description": "A-share intraday feature layer MCP: 62 tools, 10 packs, seal lifecycle, sentiment, quotes, F10.",
+  "version": "0.10.5",
   "websiteUrl": "https://guhang123.com/mcp-guide",
   "repository": {
     "url": "https://github.com/yaoyi0427/guhang-mcp",

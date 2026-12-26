@@ -1,4 +1,4 @@
-# 工具列表（55 个只读工具）
+# 工具列表（62 个只读工具）
 
 > 工具名称与描述以 `tools/list` 实时返回为准；所有工具只读，不提供交易、荐股或投资咨询。
 > 实时特征主入口：`get_task_routes` → `get_live_features` / `get_limit_live` / `get_intraday_brief`。
@@ -27,6 +27,13 @@
 - **`get_definitions`**（any）：平台口径定义列表
 - **`submit_feedback`**（any）：提交问题反馈/数据纠错/文档建议/功能需求（带 request_id/tool/category/message）
 - **`get_limit_stats`**（read:market）：涨跌停/炸板/跌停/连板梯队/涨停原因（MCP 默认 compact=true、limit=5、parts=ups,broken,downs 适配 8KB；summary 为全量计数；parts=ups,broken,downs,ladder,reasons 可选块；fields 可投影 security_code,name,limit_times,first_time,open_times,reason 等）
+- **`get_limit_intraday`**（read:market）：分钟级封板快照（涨停/炸板/跌停/触板：price/bid1_v/bid1_price/ask1_v/ask1_price/seal_amount/limit_status/first_time/open_times；date+code 查询）
+- **`get_theme_members`**（read:market）：题材/概念历史成分（按日快照；board_code/board_type/security_code；当前自 2026-07-23 起累积）
+- **`get_moneyflow_boards`**（read:market）：板块资金流历史（行业/概念/地域；超大/大/中/小单分项；date 或日期区间批量）
+- **`get_breadth`**（read:market）：全市场宽度日序列（涨跌家数/涨跌停/封板率/MA5-60 占比/最高板/连板分布）
+- **`get_financials`**（read:market）：结构化财报（营收/净利/经营现金流/负债/ROE/同比，按报告期合并）
+- **`get_shareholders`**（read:market）：股东结构（股东户数/十大流通股东/十大股东/机构持股比例近似）
+- **`get_active_lhb_seats`**（read:market）：龙虎榜活跃席位聚合榜（近 N 日上榜次数/净买/偏好个股）
 - **`get_lhb`**（read:market）：龙虎榜+机构营业部+席位聚合
 - **`get_auction`**（read:market）：盘前集合竞价数据
 - **`get_auction_snapshot`**（read:l1）：09:25 集合竞价首帧快照（l1 归档，回退 auction_daily）
