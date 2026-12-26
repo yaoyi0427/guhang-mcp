@@ -134,6 +134,8 @@
 | `get_task_routes` | `any` | 任务路由：按需求选场景包/工具/端点（goal 关键词过滤；默认 compact 摘要+分页 limit/offset，适配 8KB） |
 | `search_skills` | `any` | SkillHub 技能检索（公开技能；按触发词/关键词/标签返回摘要、版本、所需工具与 scope；先搜后用 get_skill） |
 | `get_skill` | `any` | 加载 SkillHub 技能（slug/version/section/max_chars≤6000；返回正文切片、目录、capability_check；声明不授予权限） |
+| `publish_skill` | `any` | 创建/更新并发布当前账号的 SkillHub 技能（需账号绑定 Key；传完整 SKILL.md 与 visibility=private/public；Agent 可直接创建发布，不必去网站） |
+| `list_my_skills` | `any` | 查看当前账号的 SkillHub 技能列表、状态与发布额度（需账号绑定 Key） |
 | `search_meta` | `any` | 元数据搜索：按关键词找表/字段/口径（先搜后查） |
 | `search_content` | `any` | 内容混合检索（新闻/公告/研报/F10/公共新闻；关键词+向量RRF；hybrid 可降级 lexical） |
 | `get_content_text` | `read:market` | 获取公告/研报 PDF 抽取全文（url 或 doc_id） |

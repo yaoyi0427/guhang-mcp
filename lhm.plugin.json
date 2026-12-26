@@ -1,8 +1,8 @@
 {
   "identifier": "yaoyi0427-guhang-mcp",
   "name": "Guhang A-Share Market Data MCP",
-  "version": "0.11.0",
-  "description": "A-share intraday realtime feature layer MCP with 64 read-only tools: seal lifecycle, order pressure, sentiment, theme linkage, quotes, limit-up, sectors, news and fundamentals.",
+  "version": "0.11.1",
+  "description": "A-share intraday realtime feature layer MCP with 66 read-only tools: seal lifecycle, order pressure, sentiment, theme linkage, quotes, limit-up, sectors, news and fundamentals.",
   "author": "yaoyi0427",
   "authorUrl": "https://github.com/yaoyi0427",
   "homepage": "https://guhang123.com/mcp-guide",
@@ -2450,6 +2450,71 @@
       },
       "name": "get_theme_radar",
       "title": "题材雷达",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "查看当前账号在 SkillHub 的 Skill 列表：slug/name/visibility/status/version/更新时间，以及今日发布额度与公开数量上限；需要账号绑定的 Key。",
+      "inputSchema": {
+        "properties": {
+          "limit": {
+            "default": 20,
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "list_my_skills",
+      "title": "我的 Skill 列表",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；常见字段 count/rows/has_more/warnings/units/note，具体见 /v1/agent-guide.md"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "创建或更新并发布当前账号的 SkillHub 技能（账号绑定的 API Key 直接可用，不需要用户去网站）。skill_md 必须是完整 SKILL.md：YAML frontmatter 必填 name（slug：小写字母/数字/短横线）、description（写明何时用/不用于什么/输出什么）、guhang.capabilities（股航现有工具名）、guhang.scopes（read:l1/market/news/f10/meta）、guhang.triggers；正文需含“不构成投资建议”免责声明，禁止 API Key/token、外部链接、HTML/脚本、上游数据源名、荐股/目标价/收益承诺等。visibility=private（默认，立即生效仅本人可见）或 public（新账号/Free 可能待审核，审核通过后进入公开检索）；frontmatter name 已存在且属于自己则更新并发布新版本，被占用会返回 409 提示换 slug。返回 slug/version/visibility/status/url 与下一步提示。",
+      "inputSchema": {
+        "properties": {
+          "skill_md": {
+            "description": "完整 SKILL.md（含 YAML frontmatter 与正文）",
+            "maxLength": 32768,
+            "minLength": 20,
+            "type": "string"
+          },
+          "visibility": {
+            "default": "private",
+            "enum": [
+              "private",
+              "public"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "skill_md"
+        ],
+        "type": "object"
+      },
+      "name": "publish_skill",
+      "title": "创建/发布我的 Skill",
       "outputSchema": {
         "additionalProperties": true,
         "type": "object",
