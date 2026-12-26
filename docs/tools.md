@@ -1,4 +1,4 @@
-# 工具列表（67 个只读工具）
+# 工具列表（68 个只读工具）
 
 > 工具名称与描述以 `tools/list` 实时返回为准；所有工具只读，不提供交易、荐股或投资咨询。
 > 实时特征主入口：`get_task_routes` → `get_live_features` / `get_limit_live` / `get_intraday_brief`。
@@ -30,6 +30,7 @@
 - **`get_selfcheck`**（any）：连接自检：数据库/语义层/权限/版本/升级链接
 - **`get_definitions`**（any）：平台口径定义列表
 - **`submit_feedback`**（any）：提交问题反馈/数据纠错/文档建议/功能需求（带 request_id/tool/category/message）
+- **`manage_webhooks`**（any）：Webhook 自助管理（账号绑定 API Key；受套餐 webhook_max 限制）：action=list/create/update/delete/test/rotate/deliveries；支持 events+codes 过滤、secret 仅创建/轮换返回一次、HTTPS+公网 DNS 校验与 HMAC 签名
 - **`get_limit_stats`**（read:market）：涨跌停/炸板/跌停/连板梯队/涨停原因（MCP 默认 compact=true、limit=5、parts=ups,broken,downs 适配 16KB；summary 为全量计数；parts=ups,broken,downs,ladder,reasons 可选块；fields 可投影 security_code,name,limit_times,first_time,open_times,reason 等）
 - **`get_limit_intraday`**（read:market）：分钟级封板快照（涨停/炸板/跌停/触板：price/bid1_v/bid1_price/ask1_v/ask1_price/seal_amount/limit_status/first_time/open_times；date+code 查询）
 - **`get_theme_members`**（read:market）：题材/概念历史成分（按日快照；board_code/board_type/security_code；当前自 2026-07-23 起累积）

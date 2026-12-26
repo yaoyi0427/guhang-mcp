@@ -19,11 +19,11 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-CLI_VERSION = "0.14.0"
+CLI_VERSION = "0.17.0"
 DEFAULT_SERVER = "https://guhang123.com"
 COMMANDS = [
-    "auth", "doctor", "query", "quote", "bars", "pack", "dataset", "sse", "skill",
-    "webhook", "completion",
+    "auth", "doctor", "query", "quote", "bars", "screen", "pack", "dataset", "sse",
+    "skill", "webhook", "snapshot", "completion",
 ]
 PKG_DIRS = ("scripts", "references", "assets", "examples")
 SCRIPT_EXTS = (".py", ".sh", ".bash", ".ps1", ".js", ".mjs", ".ts", ".rb", ".pl",
@@ -203,6 +203,31 @@ def cmd_bars(args) -> int:
     _, data, _ = _request(args, "GET", "/v1/bars", params)
     _emit(args, data)
     return 0
+
+
+def cmd_screen(args) -> int:
+    params = {
+        "date": args.date, "board": args.board,
+        "exclude_st": str(args.exclude_st).lower(), "filter": args.filter,
+        "sort": args.sort, "order": args.order, "limit": args.limit,
+        "offset": args.offset, "fields": args.fields,
+    }
+    _, data, _ = _request(args, "GET", "/v1/screen", params)
+    _emit(args, data)
+    return 0
+
+
+def cmd_snapshot(args) -> int:
+    if args.snapshot_cmd == "list":
+        _, data, _ = _request(args, "GET", "/v1/snapshots",
+                              {"pack": args.pack, "limit": args.limit, "offset": args.offset})
+        _emit(args, data)
+        return 0
+    if args.snapshot_cmd == "get":
+        _, data, _ = _request(args, "GET", f"/v1/snapshots/{urllib.parse.quote(args.id)}")
+        _emit(args, data)
+        return 0
+    raise CliError("snapshot supports list|get", "usage", exit_code=2)
 
 
 def cmd_pack(args) -> int:
@@ -425,6 +450,19 @@ def cmd_webhook(args) -> int:
         body = {"url": args.url, "events": args.events,
                 "codes": args.codes or [], "label": args.label or ""}
         _, data, _ = _request(args, "POST", "/v1/webhooks", body=body)
+    elif sub == "update":
+        body = {}
+        if args.url:
+            body["url"] = args.url
+        if args.events:
+            body["events"] = args.events
+        if args.codes:
+            body["codes"] = args.codes
+        if args.label is not None:
+            body["label"] = args.label
+        if args.active is not None:
+            body["active"] = args.active
+        _, data, _ = _request(args, "PATCH", f"/v1/webhooks/{args.id}", body=body)
     elif sub == "delete":
         _, data, _ = _request(args, "DELETE", f"/v1/webhooks/{args.id}")
     elif sub == "test":
@@ -505,7 +543,20 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--include-auction", action="store_true")
     p.set_defaults(func=cmd_bars)
 
-    p = sub.add_parser("pack", help="scenario pack (review/limit-ladder/stock/morning/theme/sector/events/micro/portfolio/intraday)")
+    p = sub.add_parser("screen", help="server-side market screener (/v1/screen)")
+    p.add_argument("--date", default="")
+    p.add_argument("--board", default="all")
+    p.add_argument("--exclude-st", action=argparse.BooleanOptionalAction, default=True)
+    p.add_argument("--filter", default="")
+    p.add_argument("--sort", default="pct_chg")
+    p.add_argument("--order", default="desc")
+    p.add_argument("--limit", type=int, default=50)
+    p.add_argument("--offset", type=int, default=0)
+    p.add_argument("--fields", default="")
+    p.set_defaults(func=cmd_screen)
+
+    p = sub.add_parser("pack", help=("scenario pack (review/limit-ladder/stock/morning/"
+                                     "theme/sector/events/micro/portfolio/intraday)"))
     p.add_argument("name")
     p.add_argument("--code", default="")
     p.add_argument("--date", default="")
@@ -571,6 +622,14 @@ def build_parser() -> argparse.ArgumentParser:
     w.add_argument("--codes", default="")
     w.add_argument("--label", default="")
     w.set_defaults(func=cmd_webhook)
+    w = wsub.add_parser("update")
+    w.add_argument("id", type=int)
+    w.add_argument("--url", default="")
+    w.add_argument("--events", default="")
+    w.add_argument("--codes", default="")
+    w.add_argument("--label", default=None)
+    w.add_argument("--active", action=argparse.BooleanOptionalAction, default=None)
+    w.set_defaults(func=cmd_webhook)
     w = wsub.add_parser("delete")
     w.add_argument("id", type=int)
     w.set_defaults(func=cmd_webhook)
@@ -586,15 +645,49 @@ def build_parser() -> argparse.ArgumentParser:
     w.add_argument("--offset", type=int, default=0)
     w.set_defaults(func=cmd_webhook)
 
+    p = sub.add_parser("snapshot", help="list/replay archived point-in-time pack snapshots")
+    ssub2 = p.add_subparsers(dest="snapshot_cmd", required=True)
+    s2 = ssub2.add_parser("list")
+    s2.add_argument("--pack", default="")
+    s2.add_argument("--limit", type=int, default=50)
+    s2.add_argument("--offset", type=int, default=0)
+    s2.set_defaults(func=cmd_snapshot)
+    s2 = ssub2.add_parser("get")
+    s2.add_argument("id")
+    s2.set_defaults(func=cmd_snapshot)
+
     p = sub.add_parser("completion", help="print shell completion")
     p.add_argument("--shell", choices=["bash", "zsh", "powershell"], default="bash")
     p.set_defaults(func=cmd_completion)
     return ap
 
 
+def _normalize_argv(argv: list[str]) -> list[str]:
+    """Allow global flags (--json/--token/--server) anywhere in the command line."""
+    front: list[str] = []
+    rest: list[str] = []
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--json":
+            front.append(a)
+        elif a in ("--token", "--server"):
+            front.append(a)
+            if i + 1 < len(argv):
+                front.append(argv[i + 1])
+                i += 1
+        elif a.startswith("--token=") or a.startswith("--server="):
+            front.append(a)
+        else:
+            rest.append(a)
+        i += 1
+    return front + rest
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = build_parser()
-    args = ap.parse_args(argv)
+    raw = list(sys.argv[1:] if argv is None else argv)
+    args = ap.parse_args(_normalize_argv(raw))
     try:
         return int(args.func(args))
     except CliError as exc:

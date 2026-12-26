@@ -1,8 +1,8 @@
 {
   "identifier": "yaoyi0427-guhang-mcp",
   "name": "Guhang A-Share Market Data MCP",
-  "version": "0.16.2",
-  "description": "A-share intraday realtime feature layer MCP with 67 read-only tools: seal lifecycle, order pressure, sentiment, theme linkage, quotes, limit-up, sectors, news and fundamentals.",
+  "version": "0.17.0",
+  "description": "A-share intraday realtime feature layer MCP with 68 read-only tools: seal lifecycle, order pressure, sentiment, theme linkage, quotes, limit-up, sectors, news and fundamentals.",
   "author": "yaoyi0427",
   "authorUrl": "https://github.com/yaoyi0427",
   "homepage": "https://guhang123.com/mcp-guide",
@@ -481,7 +481,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "平台 Agent 接入指南（Markdown）：认证/格式/端点/配方/错误自愈/限制。无 section 时返回精简概览与章节目录（完整指南较大，避免一次性占满返回预算）；传 section（如 errors/mcp/sse/packs/limits/recipes/auth/routes）按章节返回，可用 max_chars 控制单次字符上限（1000..30000，默认 6000）。",
+      "description": "平台 Agent 接入指南（Markdown）：认证/格式/端点/配方/错误自愈/限制。无 section 时返回精简概览与章节目录；section=quickstart 返回 ≤8KB 快速上手；传 section（如 errors/mcp/sse/packs/limits/recipes/auth/routes）按章节返回；可用 subsection 指定 ### 三级标题关键字、max_chars 控制单次字符上限（1000..30000，默认 6000）。",
       "inputSchema": {
         "properties": {
           "section": {
@@ -493,6 +493,10 @@
             "maximum": 30000,
             "minimum": 1000,
             "type": "integer"
+          },
+          "subsection": {
+            "default": "",
+            "type": "string"
           }
         },
         "type": "object"
@@ -4749,7 +4753,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "【实时主入口】盘中实时特征概览：最新情绪、涨停池特征 Top、最近封板/开板/回封事件；非交易时段或无 worker 样本时会明确回退最新盘后口径并写 warnings。limit 默认 20。",
+      "description": "【实时主入口】盘中实时特征概览：最新情绪、涨停池特征 Top、最近封板/开板/回封事件；默认 brief=true（Top5/events10 + 全量计数，适配 16KB；brief=false 取全量）；非交易时段或无 worker 样本时会明确回退最新盘后口径并写 warnings。",
       "inputSchema": {
         "properties": {
           "limit": {
@@ -4757,6 +4761,10 @@
             "maximum": 50,
             "minimum": 1,
             "type": "integer"
+          },
+          "brief": {
+            "default": true,
+            "type": "boolean"
           }
         },
         "type": "object"
@@ -4894,6 +4902,15 @@
             "default": "",
             "description": "YYYYMMDD，可为空",
             "pattern": "^(\\d{8})?$",
+            "type": "string"
+          },
+          "basis": {
+            "default": "auto",
+            "enum": [
+              "auto",
+              "official",
+              "l1"
+            ],
             "type": "string"
           }
         },
@@ -5201,7 +5218,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "【当日微观主入口】一天的重要微观特征：大盘涨跌/成交额/涨速、881 开头行业与 885/886 开头题材的涨幅/涨停家数/涨速/轮动快照、个股涨速榜、可选自选股（symbols 逗号分隔）、封板/开板/尾盘封板/封板失败/急拉/急跌事件与成交额曲线；支持 date=YYYYMMDD、top<=10、event_limit<=100、board_type=all|industry|theme、symbols=600519,000001（最多 20 只，Free 最多 5 只）、brief=true（紧凑视图，适配 16KB 返回上限）。只陈述事实，不含预测或买卖建议。",
+      "description": "【当日微观主入口】一天的重要微观特征：大盘涨跌/成交额/涨速、881 开头行业与 885/886 开头题材的涨幅/涨停家数/涨速/轮动快照、个股涨速榜、可选自选股（symbols 逗号分隔）、封板/开板/尾盘封板/封板失败/急拉/急跌事件与成交额曲线；支持 date=YYYYMMDD、top<=10、event_limit<=100、board_type=all|industry|theme、symbols=600519,000001（最多 20 只，Free 最多 5 只）、brief=true 为默认紧凑视图（top≤3/events≤10，适配 16KB；brief=false 取完整视图）。只陈述事实，不含预测或买卖建议。",
       "inputSchema": {
         "properties": {
           "date": {
@@ -5236,7 +5253,7 @@
             "type": "string"
           },
           "brief": {
-            "default": false,
+            "default": true,
             "type": "boolean"
           }
         },
@@ -9187,6 +9204,195 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
+      "description": "Webhook 自助管理（需账号绑定的 API Key，受套餐 webhook_max 限制）：action=list（列表+配额）|create（url/events/codes/label，secret 仅返回一次）|update（id+url/events/codes/label/active）|delete（id）|test（id，入队测试投递）|rotate（id，轮换 secret 仅返回一次）|deliveries（id+limit/offset 查看投递日志）。events 可用 news/limit_up/openwin/sync_err/data_ready/lead_new/trial_expiring/plan_expiring 及盘中事件；URL 必须 HTTPS 且解析公网 IP；HMAC X-Guhang-Signature。",
+      "inputSchema": {
+        "properties": {
+          "action": {
+            "default": "list",
+            "enum": [
+              "list",
+              "create",
+              "update",
+              "delete",
+              "test",
+              "rotate",
+              "deliveries"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "url": {
+            "default": "",
+            "type": "string"
+          },
+          "events": {
+            "default": "",
+            "type": "string"
+          },
+          "codes": {
+            "default": "",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "type": "string"
+          },
+          "active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "limit": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 50000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "manage_webhooks",
+      "title": "Webhook 自助管理",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "properties": {
+          "response_meta": {
+            "type": "object",
+            "description": "统一响应元数据（data_date/date_fallback/date_note/basis/quality_ok/quality_status）",
+            "properties": {
+              "data_date": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "date_fallback": {
+                "type": "boolean"
+              },
+              "date_note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "basis": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "quality_ok": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "quality_status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "数据行（字段随工具而定）"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "has_more": {
+            "type": [
+              "boolean",
+              "object"
+            ]
+          },
+          "next_offset": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "units": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "quality_ok": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "quality_status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；通用字段见 properties；各行字段随工具语义，详见 /v1/agent-guide.md"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
       "description": "创建或更新并发布当前账号的 SkillHub 技能包（账号绑定的 API Key 直接可用，不需要用户去网站）。skill_md 是完整 SKILL.md（YAML frontmatter 必填 name=slug、description、guhang.capabilities/scopes/triggers）；可选 files={\"scripts/x.py\":\"...\",\"references/style.md\":\"...\",\"assets/report.html\":\"...\",\"examples/out.md\":\"...\"} 传多文件（文本文件；二进制用 CLI/ZIP 上传）。私有版宽松：允许 HTML/外链/脚本（仅警告），仍禁止 API Key/token 等密钥；公开版严格检查合规/外链/数据源名，且含 scripts/ 时强制进入人工审核。云端只保存和分发，永不执行 scripts/；脚本由客户端本地运行。visibility=private（默认，立即生效仅本人可见）或 public（可能待审核）。frontmatter name 已存在且属于自己则更新并发布新版本，被占用返回 409。返回 slug/version/status/files/url。",
       "inputSchema": {
         "properties": {
@@ -9588,7 +9794,7 @@
         "type": "object"
       },
       "name": "screen_market",
-      "title": "screen_market",
+      "title": "服务端条件筛选",
       "outputSchema": {
         "additionalProperties": true,
         "type": "object",

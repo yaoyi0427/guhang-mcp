@@ -117,6 +117,7 @@
 | GET | `/v1/lhb/seat` | `read:market` | 龙虎榜席位画像（近 N 天上榜/净买/偏好个股/最近明细）；compact=true（MCP 默认）精简列表；sections= 按 data 顶层键过滤 |
 | GET | `/v1/events` | `read:l1` | 盘中事件历史（limit_seal/limit_open/limit_reseal/surge，保留3天；默认 limit=20，支持 offset/before_id，带 has_more 与 next_before_id） |
 | GET | `/v1/dataset/eod` | `read:market` | 标准回测 EOD 数据包 zip（后复权价+涨跌停价+估值+ST标记） |
+| GET | `/v1/snapshots` | `read:market` | 已存档场景包快照列表（pack/limit/offset；交易日 21:30 自动冻结） |
 | GET | `/v1/snapshots/{id}` | `read:*` | 读取已存档的可复现场景包快照（按 snapshot_id 逐字节重放） |
 | GET | `/v1/recipes/index.json` | `public` | 配方索引（14 条） |
 | GET | `/v1/recipes/{rid}` | `public` | 单条配方详情（步骤/代码/坑/断言） |
@@ -152,6 +153,7 @@
 | `get_selfcheck` | `any` | 连接自检：数据库/语义层/权限/版本/升级链接 |
 | `get_definitions` | `any` | 平台口径定义列表 |
 | `submit_feedback` | `any` | 提交问题反馈/数据纠错/文档建议/功能需求（带 request_id/tool/category/message） |
+| `manage_webhooks` | `any` | Webhook 自助管理（账号绑定 API Key；受套餐 webhook_max 限制）：action=list/create/update/delete/test/rotate/deliveries；支持 events+codes 过滤、secret 仅创建/轮换返回一次、HTTPS+公网 DNS 校验与 HMAC 签名 |
 | `get_limit_stats` | `read:market` | 涨跌停/炸板/跌停/连板梯队/涨停原因（MCP 默认 compact=true、limit=5、parts=ups,broken,downs 适配 16KB；summary 为全量计数；parts=ups,broken,downs,ladder,reasons 可选块；fields 可投影 security_code,name,limit_times,first_time,open_times,reason 等） |
 | `get_limit_intraday` | `read:market` | 分钟级封板快照（涨停/炸板/跌停/触板：price/bid1_v/bid1_price/ask1_v/ask1_price/seal_amount/limit_status/first_time/open_times；date+code 查询） |
 | `get_theme_members` | `read:market` | 题材/概念历史成分（按日快照；board_code/board_type/security_code；当前自 2026-07-23 起累积） |
