@@ -1,6 +1,6 @@
 {
   "name": "guhang-sdk",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "A股行情数据平台（guhang）JS/TS SDK：REST + SSE 实时订阅（零依赖 ESM）",
   "type": "module",
   "main": "./guhang.mjs",

@@ -1,7 +1,7 @@
 {
   "identifier": "yaoyi0427-guhang-mcp",
   "name": "Guhang A-Share Market Data MCP",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "A-share intraday realtime feature layer MCP with 66 read-only tools: seal lifecycle, order pressure, sentiment, theme linkage, quotes, limit-up, sectors, news and fundamentals.",
   "author": "yaoyi0427",
   "authorUrl": "https://github.com/yaoyi0427",
@@ -994,7 +994,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "龙虎榜：个股榜（按原因逐行，支持 limit/offset 分页）+机构/营业部明细（去重，支持 inst_limit/inst_offset 分页）+席位净买聚合（去重）；默认 limit=20、inst_limit=0(自动≤20)。",
+      "description": "龙虎榜：个股榜（按原因逐行，支持 limit/offset 分页）+机构/营业部明细（去重，支持 inst_limit/inst_offset 分页）+席位净买聚合（去重）；默认 limit=20、inst_limit=0(自动≤20)。大列表请传 fields=security_code,name,net_amount,reason（或 inst 字段子集）投影列，预算默认 16KB（GH_MCP_BUDGET_BYTES 可调），超预算会自动裁剪并更新 next_offset。",
       "inputSchema": {
         "properties": {
           "date": {
@@ -1026,6 +1026,10 @@
             "maximum": 50000,
             "minimum": 0,
             "type": "integer"
+          },
+          "fields": {
+            "default": "",
+            "type": "string"
           }
         },
         "type": "object"
@@ -1118,6 +1122,10 @@
             "maximum": 50000,
             "minimum": 0,
             "type": "integer"
+          },
+          "fields": {
+            "default": "",
+            "type": "string"
           }
         },
         "type": "object"
@@ -1593,7 +1601,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "板块资金流历史（行业/概念/地域）：date 或 start_date/end_date 区间批量，含超大/大/中/小单净额；board_type=industry|concept|region；code 支持公开板块代码或 885/886 指数代码同名映射；单板块长区间建议 limit<=2000 分页。",
+      "description": "板块资金流历史（行业/概念/地域）：date 或 start_date/end_date 区间批量，含超大/大/中/小单净额；board_type=industry|concept|region；code 支持公开板块代码或 885/886 指数代码同名映射。周/区间 TopN 用 aggregate=true&sort=net_amount_desc&fields=name,net_amount,net_amount_yi,days；单日/多日列表用 fields 投影列 + limit/offset 分页；默认响应预算 16KB。",
       "inputSchema": {
         "properties": {
           "date": {
@@ -1637,6 +1645,27 @@
             "maximum": 50000,
             "minimum": 0,
             "type": "integer"
+          },
+          "fields": {
+            "default": "",
+            "type": "string"
+          },
+          "sort": {
+            "default": "",
+            "enum": [
+              "",
+              "date_desc",
+              "net_amount_desc",
+              "net_amount_asc",
+              "rank",
+              "pct_change_desc",
+              "days_desc"
+            ],
+            "type": "string"
+          },
+          "aggregate": {
+            "default": false,
+            "type": "boolean"
           }
         },
         "type": "object"
@@ -2401,6 +2430,10 @@
             "maximum": 50000,
             "minimum": 0,
             "type": "integer"
+          },
+          "fields": {
+            "default": "",
+            "type": "string"
           }
         },
         "type": "object"
