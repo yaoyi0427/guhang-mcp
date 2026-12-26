@@ -31,8 +31,9 @@
 | GET | `/v1/calendar` | `read:news` | 投资日历（days≤90, limit≤500；解禁行附 code/float_date/float_share/float_ratio/float_ratio_pct） |
 | GET | `/v1/f10/{code}` | `read:f10` | A股 F10 文本（profile/company/finance/operate，max_chars≤20000） |
 | GET | `/v1/skills/index.json` | `public` | SkillHub 公开技能目录（匿名可读，ETag/缓存；仅列出审核通过的公开技能，不含私有内容） |
-| GET | `/v1/skills/search` | `read:*` | SkillHub 技能检索（Bearer 任意 read scope）：按 q/tag/trigger 关键词与触发词匹配公开技能，返回摘要、版本、所需工具/scope 与分数；先搜后用 get_skill 加载正文 |
-| GET | `/v1/skills/{slug}` | `public` | SkillHub 技能详情：公开技能返回 SKILL.md 正文、目录、版本与元数据；支持 version/max_chars/offset；私有/待审/下架技能不公开 |
+| GET | `/v1/skills/search` | `read:*` | SkillHub 技能检索（Bearer 任意 read scope）：按 q/tag/trigger 匹配公开技能与当前账号私有技能，返回摘要、版本、所需工具/scope、execution_mode/has_scripts/file_count 与分数；先搜后用 get_skill 加载正文或包内文件 |
+| GET | `/v1/skills/{slug}` | `public` | SkillHub 技能详情：公开技能（或本人技能带 Bearer）返回 SKILL.md 正文、目录、版本、files 清单与元数据；支持 version/file/max_chars/offset；file=references/x.md 读取包内文本文件，二进制只返回元数据；私有/待审/下架不公开 |
+| POST | `/v1/skills/publish` | `read:*` | 发布技能包 ZIP（Bearer 账号绑定 Key；Content-Type: application/zip；?visibility=private\|public；包根需 SKILL.md，可选 scripts/references/assets/examples；云端只存储/分发/校验，不执行脚本；公开含 scripts 必须先审；单包≤1.5MB、≤40 文件） |
 | GET | `/v1/task-routes` | `public` | 任务路由表：按需求选场景包/工具/端点（goal 关键词过滤；无状态公开） |
 | GET | `/v1/meta/version` | `public` | 版本与更新感知：当前 version、min_skill_version、changelog_url、skill_url 与最新变更条目（结构化） |
 | GET | `/v1/meta/catalog` | `read:market\|l1\|news` | 表清单（含中文名/说明；schema=market\|l1\|news） |
@@ -132,9 +133,9 @@
 | `get_freshness` | `read:meta` | 数据新鲜度总览（含 post_close_sla 盘后 SLA（含行覆盖率校验）与 history_backfill 日线历史回补计划/进度/任务记录；sector_amt 可用范围与历史缺分钟日期） |
 | `get_agent_guide` | `any` | 平台接入指南（Markdown）：无 section 返回概览+章节目录；按 section 分章读取，max_chars≤30000（默认 6000） |
 | `get_task_routes` | `any` | 任务路由：按需求选场景包/工具/端点（goal 关键词过滤；默认 compact 摘要+分页 limit/offset，适配 8KB） |
-| `search_skills` | `any` | SkillHub 技能检索（公开技能；按触发词/关键词/标签返回摘要、版本、所需工具与 scope；先搜后用 get_skill） |
-| `get_skill` | `any` | 加载 SkillHub 技能（slug/version/section/max_chars≤6000；返回正文切片、目录、capability_check；声明不授予权限） |
-| `publish_skill` | `any` | 创建/更新并发布当前账号的 SkillHub 技能（需账号绑定 Key；传完整 SKILL.md 与 visibility=private/public；Agent 可直接创建发布，不必去网站） |
+| `search_skills` | `any` | SkillHub 技能检索（公开技能 + 当前账号私有技能；按触发词/关键词/标签返回摘要、版本、所需工具、scope、execution_mode/has_scripts/file_count；先搜后用 get_skill） |
+| `get_skill` | `any` | 加载 SkillHub 技能（slug/version/section/file/max_chars≤6000；返回正文切片、目录、files 清单、capability_check；file=references/xx.md 加载包内文本资源；云端不执行 scripts/） |
+| `publish_skill` | `any` | 创建/更新并发布当前账号的 SkillHub 技能包（需账号绑定 Key；传 SKILL.md、可选 files 文本文件字典（references/x.md 等）与 visibility=private/public；包结构 SKILL.md + scripts/references/assets/examples；二进制文件请用 ZIP 接口/CLI；云端只保存不执行，脚本本地运行） |
 | `list_my_skills` | `any` | 查看当前账号的 SkillHub 技能列表、状态与发布额度（需账号绑定 Key） |
 | `search_meta` | `any` | 元数据搜索：按关键词找表/字段/口径（先搜后查） |
 | `search_content` | `any` | 内容混合检索（新闻/公告/研报/F10/公共新闻；关键词+向量RRF；hybrid 可降级 lexical） |

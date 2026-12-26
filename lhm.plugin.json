@@ -1,7 +1,7 @@
 {
   "identifier": "yaoyi0427-guhang-mcp",
   "name": "Guhang A-Share Market Data MCP",
-  "version": "0.11.1",
+  "version": "0.12.0",
   "description": "A-share intraday realtime feature layer MCP with 66 read-only tools: seal lifecycle, order pressure, sentiment, theme linkage, quotes, limit-up, sectors, news and fundamentals.",
   "author": "yaoyi0427",
   "authorUrl": "https://github.com/yaoyi0427",
@@ -2173,7 +2173,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "加载 SkillHub 技能：skill 传 slug（如 limit-review）；可指定 version/section；默认返回元数据、目录与正文切片（max_chars≤6000，建议 4000），超长用 next_offset 续取；返回 capability_check 提示当前 Key 缺少的 scope（仅提示，不改变权限）。",
+      "description": "加载 SkillHub 技能：skill 传 slug（如 limit-review）；可指定 version/section；默认返回元数据、目录、包内 files 清单与正文切片（max_chars≤6000，建议 4000），超长用 next_offset 续取；file=references/xxx.md 或 assets/xxx 可读取包内文本文件（二进制请下载 ZIP）；skills/ 中的 scripts/ 仅在客户端本地执行，云端不执行；返回 capability_check 提示当前 Key 缺少的 scope（仅提示，不改变权限）。",
       "inputSchema": {
         "properties": {
           "skill": {
@@ -2184,6 +2184,10 @@
             "type": "string"
           },
           "section": {
+            "default": "",
+            "type": "string"
+          },
+          "file": {
             "default": "",
             "type": "string"
           },
@@ -2490,7 +2494,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "创建或更新并发布当前账号的 SkillHub 技能（账号绑定的 API Key 直接可用，不需要用户去网站）。skill_md 必须是完整 SKILL.md：YAML frontmatter 必填 name（slug：小写字母/数字/短横线）、description（写明何时用/不用于什么/输出什么）、guhang.capabilities（股航现有工具名）、guhang.scopes（read:l1/market/news/f10/meta）、guhang.triggers；正文需含“不构成投资建议”免责声明，禁止 API Key/token、外部链接、HTML/脚本、上游数据源名、荐股/目标价/收益承诺等。visibility=private（默认，立即生效仅本人可见）或 public（新账号/Free 可能待审核，审核通过后进入公开检索）；frontmatter name 已存在且属于自己则更新并发布新版本，被占用会返回 409 提示换 slug。返回 slug/version/visibility/status/url 与下一步提示。",
+      "description": "创建或更新并发布当前账号的 SkillHub 技能包（账号绑定的 API Key 直接可用，不需要用户去网站）。skill_md 是完整 SKILL.md（YAML frontmatter 必填 name=slug、description、guhang.capabilities/scopes/triggers）；可选 files={\"scripts/x.py\":\"...\",\"references/style.md\":\"...\",\"assets/report.html\":\"...\",\"examples/out.md\":\"...\"} 传多文件（文本文件；二进制用 CLI/ZIP 上传）。私有版宽松：允许 HTML/外链/脚本（仅警告），仍禁止 API Key/token 等密钥；公开版严格检查合规/外链/数据源名，且含 scripts/ 时强制进入人工审核。云端只保存和分发，永不执行 scripts/；脚本由客户端本地运行。visibility=private（默认，立即生效仅本人可见）或 public（可能待审核）。frontmatter name 已存在且属于自己则更新并发布新版本，被占用返回 409。返回 slug/version/status/files/url。",
       "inputSchema": {
         "properties": {
           "skill_md": {
@@ -2506,6 +2510,20 @@
               "public"
             ],
             "type": "string"
+          },
+          "files": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [

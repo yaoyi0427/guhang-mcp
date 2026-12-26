@@ -20,4 +20,4 @@
 ## 连接自检与升级
 - `GET https://guhang123.com/v1/meta/selfcheck`（MCP `get_selfcheck`）：数据库、语义层、definitions、最新 day_state、权限与有效工具、版本、升级链接；
 - Skill 安装：下载 Skill zip 解压到 `~/.agents/skills`（会得到 `guhang/` 目录），进入该目录运行 `python scripts/guhang_skill.py check`；
-- Skill 下载：`https://guhang123.com/downloads/guhang-skill-0.11.1.zip`；变更日志：`https://guhang123.com/CHANGELOG.md`。
+- Skill 下载：`https://guhang123.com/downloads/guhang-skill-0.12.0.zip`；变更日志：`https://guhang123.com/CHANGELOG.md`。
