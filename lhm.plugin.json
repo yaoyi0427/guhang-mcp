@@ -1,7 +1,7 @@
 {
   "identifier": "yaoyi0427-guhang-mcp",
   "name": "Guhang A-Share Market Data MCP",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "A-share intraday realtime feature layer MCP with 66 read-only tools: seal lifecycle, order pressure, sentiment, theme linkage, quotes, limit-up, sectors, news and fundamentals.",
   "author": "yaoyi0427",
   "authorUrl": "https://github.com/yaoyi0427",
@@ -2490,9 +2490,9 @@
     {
       "annotations": {
         "destructiveHint": false,
-        "idempotentHint": true,
+        "idempotentHint": false,
         "openWorldHint": false,
-        "readOnlyHint": true
+        "readOnlyHint": false
       },
       "description": "创建或更新并发布当前账号的 SkillHub 技能包（账号绑定的 API Key 直接可用，不需要用户去网站）。skill_md 是完整 SKILL.md（YAML frontmatter 必填 name=slug、description、guhang.capabilities/scopes/triggers）；可选 files={\"scripts/x.py\":\"...\",\"references/style.md\":\"...\",\"assets/report.html\":\"...\",\"examples/out.md\":\"...\"} 传多文件（文本文件；二进制用 CLI/ZIP 上传）。私有版宽松：允许 HTML/外链/脚本（仅警告），仍禁止 API Key/token 等密钥；公开版严格检查合规/外链/数据源名，且含 scripts/ 时强制进入人工审核。云端只保存和分发，永不执行 scripts/；脚本由客户端本地运行。visibility=private（默认，立即生效仅本人可见）或 public（可能待审核）。frontmatter name 已存在且属于自己则更新并发布新版本，被占用返回 409。返回 slug/version/status/files/url。",
       "inputSchema": {
@@ -2792,9 +2792,9 @@
     {
       "annotations": {
         "destructiveHint": false,
-        "idempotentHint": true,
+        "idempotentHint": false,
         "openWorldHint": false,
-        "readOnlyHint": true
+        "readOnlyHint": false
       },
       "description": "向平台提交问题反馈/数据纠错/文档建议/功能需求（提交给管理员人工跟进）；当用户或你自己遇到工具报错、数据缺失/口径疑问、文档不清、缺少能力时主动调用。category=bug|data|docs|feature|other；message 必填 5~2000 字；建议带 request_id（错误响应/信封里的 request_id）、tool、expected/actual、context；禁止填写 API key、token、密码或完整隐私数据。",
       "inputSchema": {
