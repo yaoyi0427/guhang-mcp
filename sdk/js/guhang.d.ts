@@ -96,6 +96,16 @@ export interface ResponseMeta {
   rateLimit: Record<string, string>;
 }
 
+/** Response body metadata added to API data responses (v0.14.0+). */
+export interface BodyResponseMeta {
+  data_date: string | null;
+  date_fallback: boolean;
+  date_note: string | null;
+  basis: string | null;
+  quality_ok?: boolean | null;
+  quality_status?: "ok" | "warn" | "fail" | null;
+}
+
 export interface DownloadResult {
   filename: string | null;
   bytes: Uint8Array | null;

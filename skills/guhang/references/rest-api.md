@@ -34,6 +34,13 @@
 | GET | `/v1/skills/search` | `read:*` | SkillHub 技能检索（Bearer 任意 read scope）：按 q/tag/trigger 匹配公开技能与当前账号私有技能，返回摘要、版本、所需工具/scope、execution_mode/has_scripts/file_count 与分数；先搜后用 get_skill 加载正文或包内文件 |
 | GET | `/v1/skills/{slug}` | `public` | SkillHub 技能详情：公开技能（或本人技能带 Bearer）返回 SKILL.md 正文、目录、版本、files 清单与元数据；支持 version/file/max_chars/offset；file=references/x.md 读取包内文本文件，二进制只返回元数据；私有/待审/下架不公开 |
 | POST | `/v1/skills/publish` | `read:*` | 发布技能包 ZIP（Bearer 账号绑定 Key；Content-Type: application/zip；?visibility=private\|public；包根需 SKILL.md，可选 scripts/references/assets/examples；云端只存储/分发/校验，不执行脚本；公开含 scripts 必须先审；单包≤1.5MB、≤40 文件） |
+| GET | `/v1/webhooks` | `read:*` | Webhook 自助订阅列表（需账号绑定 Key；返回 id/url/events/codes/active/投递统计；不返回 secret） |
+| POST | `/v1/webhooks` | `read:*` | 创建 Webhook 订阅（账号绑定 Key；body: url/events/codes/label；HTTPS+公网 DNS 校验；secret 仅返回一次；受套餐 webhook_max 限制） |
+| PATCH | `/v1/webhooks/{wid}` | `read:*` | 更新当前账号 Webhook（url/events/codes/label/active） |
+| DELETE | `/v1/webhooks/{wid}` | `read:*` | 删除当前账号 Webhook（关联 outbox 级联删除） |
+| POST | `/v1/webhooks/{wid}/test` | `read:*` | 发送测试事件到当前账号 Webhook（入队 test 事件，worker 30s 内投递；在 deliveries 查看结果） |
+| GET | `/v1/webhooks/{wid}/deliveries` | `read:*` | Webhook 投递日志（当前账号；event/attempts/status/last_error/时间，limit/offset 分页） |
+| POST | `/v1/webhooks/{wid}/rotate-secret` | `read:*` | 轮换 Webhook HMAC secret（新 secret 仅返回一次，旧 secret 立即失效） |
 | GET | `/v1/task-routes` | `public` | 任务路由表：按需求选场景包/工具/端点（goal 关键词过滤；无状态公开） |
 | GET | `/v1/meta/version` | `public` | 版本与更新感知：当前 version、min_skill_version、changelog_url、skill_url 与最新变更条目（结构化） |
 | GET | `/v1/meta/catalog` | `read:market\|l1\|news` | 表清单（含中文名/说明；schema=market\|l1\|news） |
@@ -87,7 +94,7 @@
 | GET | `/v1/stream/events` | `read:news+read:l1` | SSE 事件流（news/openwin/limit_seal/limit_open/limit_reseal/surge） |
 | GET | `/v1/packs/review` | `read:market+read:l1+read:news` | 【场景包】每日复盘：市场+涨停梯队+题材+龙虎榜+资金流+日历，一次拿全 |
 | GET | `/v1/packs/limit-ladder` | `read:market+read:l1` | 【场景包】连板梯队：分层/晋级率/昨日涨停溢价/涨停原因；compact=true 仅核心字段；sections= 按 data 顶层键过滤并返回 available_sections/sections_meta |
-| GET | `/v1/packs/portfolio` | `read:market+read:l1+read:news` | 场景包·组合持仓批量：codes=600519,000001,date=YYYYMMDD,news_hours=24 一次返回多只股票行情/公告/相关新闻/事件（MCP 工具 get_portfolio_brief：codes≤20 分批、默认 compact=true；REST codes≤100）；compact=true 紧凑字段（默认 news≤1、公告≤3、事件≤2、去 snippet/digest、默认仅标题匹配新闻），支持 max_news/max_announcements/max_events/omit_snippet/news_min_importance/news_title_only=1 控制体积与噪音；sections= 按 data 顶层键过滤；推荐 8KB 组合 compact=true&max_news=2&news_min_importance=1&news_title_only=1 |
+| GET | `/v1/packs/portfolio` | `read:market+read:l1+read:news` | 场景包·组合持仓批量：codes=600519,000001,date=YYYYMMDD,news_hours=24 一次返回多只股票行情/公告/相关新闻/事件（MCP 工具 get_portfolio_brief：codes≤20 分批、默认 compact=true；REST codes≤100）；compact=true 紧凑字段（默认 news≤1、公告≤3、事件≤2、去 snippet/digest、默认仅标题匹配新闻），支持 max_news/max_announcements/max_events/omit_snippet/news_min_importance/news_title_only=1 控制体积与噪音；sections= 按 data 顶层键过滤；推荐 16KB 组合 compact=true&max_news=2&news_min_importance=1&news_title_only=1 |
 | GET | `/v1/packs/stock/{code}` | `read:market+read:l1+read:f10+read:news` | 【场景包】个股一页纸：行情/估值/涨跌停价/概念/F10/财报/新闻 |
 | GET | `/v1/packs/morning` | `read:market+read:l1+read:news` | 【场景包】盘前竞价数据摘要：昨日涨停股列表+竞价首帧+隔夜新闻+日历 |
 | GET | `/v1/packs/theme` | `read:market` | 【场景包】题材统计：题材涨幅与涨停家数排行/成分股统计；compact=true（MCP 默认）精简列表；sections= 按 data 顶层键过滤 |
@@ -100,7 +107,7 @@
 | GET | `/v1/features/theme` | `read:market` | 题材/行业联动统计 |
 | GET | `/v1/features/sentiment` | `read:l1` | 情绪日序列与最新盘中近似值 |
 | GET | `/v1/features/events` | `read:l1` | 盘中特征事件时间线（长期保留；after_id 游标） |
-| GET | `/v1/packs/micro` | `read:market+read:l1` | 场景包·当日微观：大盘/881 行业/885-886 题材/个股涨速/轮动快照/自选(symbols)/事件/成交额曲线；top<=10、event_limit<=100、board_type=all\|industry\|theme、symbols=600519,000001、brief=true 紧凑视图（top≤3/events≤10/自选≤5/曲线裁剪，约 6-7KB，适配 8KB 工具返回）；统一信封含 basis/warnings/micro_quality/snapshot_id |
+| GET | `/v1/packs/micro` | `read:market+read:l1` | 场景包·当日微观：大盘/881 行业/885-886 题材/个股涨速/轮动快照/自选(symbols)/事件/成交额曲线；top<=10、event_limit<=100、board_type=all\|industry\|theme、symbols=600519,000001、brief=true 紧凑视图（top≤3/events≤10/自选≤5/曲线裁剪，约 6-7KB，适配 16KB 工具返回）；统一信封含 basis/warnings/micro_quality/snapshot_id |
 | GET | `/v1/micro/stock/{code}` | `read:market+read:l1` | 个股当日微观：最新价/涨跌幅/振幅/回撤/VWAP 偏离、1m/5m 涨速、盘中量能脉冲、一档盘口不平衡、封板状态、竞价、事件与分钟 bar（detail=brief\|full） |
 | GET | `/v1/micro/board/{board}` | `read:market+read:l1` | 行业/题材当日微观：881 开头行业、885/886 开头题材；返回板块等权涨幅/涨速/涨停家数/成交额与成分股榜（sort=pct\|speed_1m\|speed_5m\|amount\|sealed_up） |
 | GET | `/v1/packs/intraday` | `read:market+read:l1` | 【场景包】盘中实时特征摘要（情绪+涨停池+事件+题材） |
@@ -132,7 +139,7 @@
 | `get_sync_status` | `read:meta` | 数据同步状态 |
 | `get_freshness` | `read:meta` | 数据新鲜度总览（含 post_close_sla 盘后 SLA（含行覆盖率校验）与 history_backfill 日线历史回补计划/进度/任务记录；sector_amt 可用范围与历史缺分钟日期） |
 | `get_agent_guide` | `any` | 平台接入指南（Markdown）：无 section 返回概览+章节目录；按 section 分章读取，max_chars≤30000（默认 6000） |
-| `get_task_routes` | `any` | 任务路由：按需求选场景包/工具/端点（goal 关键词过滤；默认 compact 摘要+分页 limit/offset，适配 8KB） |
+| `get_task_routes` | `any` | 任务路由：按需求选场景包/工具/端点（goal 关键词过滤；默认 compact 摘要+分页 limit/offset，适配 16KB） |
 | `search_skills` | `any` | SkillHub 技能检索（公开技能 + 当前账号私有技能；按触发词/关键词/标签返回摘要、版本、所需工具、scope、execution_mode/has_scripts/file_count；先搜后用 get_skill） |
 | `get_skill` | `any` | 加载 SkillHub 技能（slug/version/section/file/max_chars≤6000；返回正文切片、目录、files 清单、capability_check；file=references/xx.md 加载包内文本资源；云端不执行 scripts/） |
 | `publish_skill` | `any` | 创建/更新并发布当前账号的 SkillHub 技能包（需账号绑定 Key；传 SKILL.md、可选 files 文本文件字典（references/x.md 等）与 visibility=private/public；包结构 SKILL.md + scripts/references/assets/examples；二进制文件请用 ZIP 接口/CLI；云端只保存不执行，脚本本地运行） |
@@ -144,7 +151,7 @@
 | `get_selfcheck` | `any` | 连接自检：数据库/语义层/权限/版本/升级链接 |
 | `get_definitions` | `any` | 平台口径定义列表 |
 | `submit_feedback` | `any` | 提交问题反馈/数据纠错/文档建议/功能需求（带 request_id/tool/category/message） |
-| `get_limit_stats` | `read:market` | 涨跌停/炸板/跌停/连板梯队/涨停原因（MCP 默认 compact=true、limit=5、parts=ups,broken,downs 适配 8KB；summary 为全量计数；parts=ups,broken,downs,ladder,reasons 可选块；fields 可投影 security_code,name,limit_times,first_time,open_times,reason 等） |
+| `get_limit_stats` | `read:market` | 涨跌停/炸板/跌停/连板梯队/涨停原因（MCP 默认 compact=true、limit=5、parts=ups,broken,downs 适配 16KB；summary 为全量计数；parts=ups,broken,downs,ladder,reasons 可选块；fields 可投影 security_code,name,limit_times,first_time,open_times,reason 等） |
 | `get_limit_intraday` | `read:market` | 分钟级封板快照（涨停/炸板/跌停/触板：price/bid1_v/bid1_price/ask1_v/ask1_price/seal_amount/limit_status/first_time/open_times；date+code 查询） |
 | `get_theme_members` | `read:market` | 题材/概念历史成分（按日快照；board_code/board_type/security_code；当前自 2026-07-23 起累积） |
 | `get_moneyflow_boards` | `read:market` | 板块资金流历史（行业/概念/地域；超大/大/中/小单分项；date 或日期区间批量） |
@@ -179,7 +186,7 @@
 | `get_sentiment_live` | `read:l1` | 情绪特征日序列：涨停/炸板/跌停/封板率/最高板（含盘中近似） |
 | `get_feature_events` | `read:l1` | 特征事件时间线：limit_seal/limit_open/limit_reseal/surge/drop/seal_tail/seal_fail 等事实事件（长期保留，after_id 游标） |
 | `get_intraday_brief` | `read:market+read:l1` | 【场景包】盘中实时特征摘要：情绪+涨停池+事件+题材 |
-| `get_micro_overview` | `read:market+read:l1` | 【当日微观主入口】大盘+881 行业/885-886 题材+轮动快照+个股涨速榜+自选股+封板/尾盘/急拉急跌事件+成交额曲线；brief=true 紧凑视图适配 8KB 返回 |
+| `get_micro_overview` | `read:market+read:l1` | 【当日微观主入口】大盘+881 行业/885-886 题材+轮动快照+个股涨速榜+自选股+封板/尾盘/急拉急跌事件+成交额曲线；brief=true 紧凑视图适配 16KB 返回 |
 | `get_micro_stock` | `read:market+read:l1` | 个股当日微观：涨速/振幅/回撤/VWAP/量能脉冲/盘口不平衡/封板/竞价/事件 |
 | `get_micro_board` | `read:market+read:l1` | 行业(881)/题材(885/886)当日微观：等权涨幅/涨速/涨停家数/成交额与成分股榜 |
 | `get_feature_dict` | `any` | 实时特征字典：公式/单位/口径/局限/免费范围 |
