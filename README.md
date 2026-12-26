@@ -1,6 +1,6 @@
 # 股航123（guhang）A股盘中实时特征信息层 MCP
 
-> A 股盘中实时特征信息层：Streamable HTTP，66 个只读工具、10 个即用场景包、20 个实时特征、5 个 Prompts。
+> A 股盘中实时特征信息层：Streamable HTTP，67 个只读工具、10 个即用场景包、20 个实时特征、5 个 Prompts。
 > 官网：https://guhang123.com · 接入指南：https://guhang123.com/mcp-guide · 指南中心：https://guhang123.com/guides
 
 **只读数据服务**：不提供证券投资咨询、预测、评级、荐股、代客理财或交易下单；所有示例仅作数据展示，不构成投资建议。
@@ -57,7 +57,7 @@
 
 ### DeepSeek Harness（DSH）
 
-先进入「插件 → 已安装 → 实验性插件」，打开「连接器」开关（默认关闭）；再进入「连接器 → 添加 MCP 服务器」：传输选 `Streamable HTTP`（不是 `Streamable HTTP (API Key)`），名称 `guhang`，URL `https://guhang123.com/mcp`，Bearer 令牌直接填原始 `ghk_...` Key。保存后点小齿轮「测试连接」，应显示连接成功、共 66 个工具。详见 [DSH 接入教程](https://guhang123.com/guides/deepseek-harness-a-share-mcp)。
+先进入「插件 → 已安装 → 实验性插件」，打开「连接器」开关（默认关闭）；再进入「连接器 → 添加 MCP 服务器」：传输选 `Streamable HTTP`（不是 `Streamable HTTP (API Key)`），名称 `guhang`，URL `https://guhang123.com/mcp`，Bearer 令牌直接填原始 `ghk_...` Key。保存后点小齿轮「测试连接」，应显示连接成功、共 67 个工具。详见 [DSH 接入教程](https://guhang123.com/guides/deepseek-harness-a-share-mcp)。
 
 ### 其他客户端
 
@@ -87,10 +87,10 @@
 - [`sdk/js/`](sdk/js/)：零依赖 ESM JS/TS SDK（REST + SSE）
 - [`harness/`](harness/)：WorkBuddy / 豆包 / 千问办公 / DSH / Qoder 配置模板
 - [`examples/`](examples/)：各客户端接入示例
-- [`docs/tools.md`](docs/tools.md)：66 个只读工具概览
+- [`docs/tools.md`](docs/tools.md)：67 个只读工具概览
 - [`docs/free-key.md`](docs/free-key.md)：免费 Key 获取与额度
 - [`server.json`](server.json)：官方 MCP Registry 元数据
-- `guhang-skill-0.15.1.zip`：Agent Skill 发布包
+- `guhang-skill-0.16.2.zip`：Agent Skill 发布包
 
 ## 边界与限制
 

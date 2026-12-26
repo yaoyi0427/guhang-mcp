@@ -1,4 +1,4 @@
-# 工具列表（66 个只读工具）
+# 工具列表（67 个只读工具）
 
 > 工具名称与描述以 `tools/list` 实时返回为准；所有工具只读，不提供交易、荐股或投资咨询。
 > 实时特征主入口：`get_task_routes` → `get_live_features` / `get_limit_live` / `get_intraday_brief`。
@@ -38,6 +38,7 @@
 - **`get_financials`**（read:market）：结构化财报（营收/净利/经营现金流/负债/ROE/同比，按报告期合并）
 - **`get_shareholders`**（read:market）：股东结构（股东户数/十大流通股东/十大股东/机构持股比例近似）
 - **`get_active_lhb_seats`**（read:market）：龙虎榜活跃席位聚合榜（近 N 日上榜次数/净买/偏好个股）
+- **`screen_market`**（read:market）：服务端条件筛选/因子扫描（官方日线+估值+涨跌停价/连板）：board/exclude_st/filter/sort/order/fields；filter 支持 pct_chg,turnover_rate,volume_ratio,pe_ttm,pb,total_mv,amount,limit_times,is_limit_up 等
 - **`get_lhb`**（read:market）：龙虎榜+机构营业部+席位聚合
 - **`get_auction`**（read:market）：盘前集合竞价数据
 - **`get_auction_snapshot`**（read:l1）：09:25 集合竞价首帧快照（l1 归档，回退 auction_daily）

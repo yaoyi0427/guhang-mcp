@@ -1,8 +1,8 @@
 {
   "identifier": "yaoyi0427-guhang-mcp",
   "name": "Guhang A-Share Market Data MCP",
-  "version": "0.15.1",
-  "description": "A-share intraday realtime feature layer MCP with 66 read-only tools: seal lifecycle, order pressure, sentiment, theme linkage, quotes, limit-up, sectors, news and fundamentals.",
+  "version": "0.16.2",
+  "description": "A-share intraday realtime feature layer MCP with 67 read-only tools: seal lifecycle, order pressure, sentiment, theme linkage, quotes, limit-up, sectors, news and fundamentals.",
   "author": "yaoyi0427",
   "authorUrl": "https://github.com/yaoyi0427",
   "homepage": "https://guhang123.com/mcp-guide",
@@ -9415,6 +9415,180 @@
       },
       "name": "query_market",
       "title": "通用市场数据查询",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object",
+        "properties": {
+          "response_meta": {
+            "type": "object",
+            "description": "统一响应元数据（data_date/date_fallback/date_note/basis/quality_ok/quality_status）",
+            "properties": {
+              "data_date": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "date_fallback": {
+                "type": "boolean"
+              },
+              "date_note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "basis": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "quality_ok": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "quality_status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "数据行（字段随工具而定）"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "has_more": {
+            "type": [
+              "boolean",
+              "object"
+            ]
+          },
+          "next_offset": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "units": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "quality_ok": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "quality_status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "description": "工具返回 JSON 对象（structuredContent 与 content[0].text 同内容）；通用字段见 properties；各行字段随工具语义，详见 /v1/agent-guide.md"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "服务端条件筛选/因子扫描（A股）：基于官方日线量价+估值(valuation_daily)+涨跌停价/连板池；filter 如 pct_chg>=3,turnover_rate>=5,pe_ttm>0,pe_ttm<=50,amount>=100000,total_mv>=500000,limit_times>=2,is_limit_up=true；sort/order 排序，fields 列投影（默认核心列，all=全部），limit<=500、offset 翻页；date 默认最近入库交易日；返回 rows/total/条件原值/字段单位/口径告警。",
+      "inputSchema": {
+        "properties": {
+          "date": {
+            "default": "",
+            "description": "YYYYMMDD，可为空",
+            "pattern": "^(\\d{8})?$",
+            "type": "string"
+          },
+          "board": {
+            "default": "all",
+            "type": "string"
+          },
+          "exclude_st": {
+            "default": true,
+            "type": "boolean"
+          },
+          "filter": {
+            "default": "",
+            "type": "string"
+          },
+          "sort": {
+            "default": "pct_chg",
+            "type": "string"
+          },
+          "order": {
+            "default": "desc",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 50000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "fields": {
+            "default": "",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "screen_market",
+      "title": "screen_market",
       "outputSchema": {
         "additionalProperties": true,
         "type": "object",

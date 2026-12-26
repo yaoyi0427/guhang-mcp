@@ -34,6 +34,7 @@
 | GET | `/v1/skills/search` | `read:*` | SkillHub 技能检索（Bearer 任意 read scope）：按 q/tag/trigger 匹配公开技能与当前账号私有技能，返回摘要、版本、所需工具/scope、execution_mode/has_scripts/file_count 与分数；先搜后用 get_skill 加载正文或包内文件 |
 | GET | `/v1/skills/{slug}` | `public` | SkillHub 技能详情：公开技能（或本人技能带 Bearer）返回 SKILL.md 正文、目录、版本、files 清单与元数据；支持 version/file/max_chars/offset；file=references/x.md 读取包内文本文件，二进制只返回元数据；私有/待审/下架不公开 |
 | POST | `/v1/skills/publish` | `read:*` | 发布技能包 ZIP（Bearer 账号绑定 Key；Content-Type: application/zip；?visibility=private\|public；包根需 SKILL.md，可选 scripts/references/assets/examples；云端只存储/分发/校验，不执行脚本；公开含 scripts 必须先审；单包≤1.5MB、≤40 文件） |
+| GET | `/v1/screen` | `read:market` | 服务端条件筛选/因子扫描：基于官方日线+估值+涨跌停价/连板池，返回命中行+条件原值+样本口径；支持 board/all\|main\|gem\|star\|bj、exclude_st、filter（如 pct_chg>=3,turnover_rate>=5,pe_ttm>0,pe_ttm<=50,amount>=100000,total_mv>=500000,limit_times>=2,is_limit_up=true）、sort/order、fields、limit<=500/offset；date 默认最近已入库交易日 |
 | GET | `/v1/webhooks` | `read:*` | Webhook 自助订阅列表（需账号绑定 Key；返回 id/url/events/codes/active/投递统计；不返回 secret） |
 | POST | `/v1/webhooks` | `read:*` | 创建 Webhook 订阅（账号绑定 Key；body: url/events/codes/label；HTTPS+公网 DNS 校验；secret 仅返回一次；受套餐 webhook_max 限制） |
 | PATCH | `/v1/webhooks/{wid}` | `read:*` | 更新当前账号 Webhook（url/events/codes/label/active） |
@@ -159,6 +160,7 @@
 | `get_financials` | `read:market` | 结构化财报（营收/净利/经营现金流/负债/ROE/同比，按报告期合并） |
 | `get_shareholders` | `read:market` | 股东结构（股东户数/十大流通股东/十大股东/机构持股比例近似） |
 | `get_active_lhb_seats` | `read:market` | 龙虎榜活跃席位聚合榜（近 N 日上榜次数/净买/偏好个股） |
+| `screen_market` | `read:market` | 服务端条件筛选/因子扫描（官方日线+估值+涨跌停价/连板）：board/exclude_st/filter/sort/order/fields；filter 支持 pct_chg,turnover_rate,volume_ratio,pe_ttm,pb,total_mv,amount,limit_times,is_limit_up 等 |
 | `get_lhb` | `read:market` | 龙虎榜+机构营业部+席位聚合 |
 | `get_auction` | `read:market` | 盘前集合竞价数据 |
 | `get_auction_snapshot` | `read:l1` | 09:25 集合竞价首帧快照（l1 归档，回退 auction_daily） |
